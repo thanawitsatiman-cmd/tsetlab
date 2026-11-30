@@ -1119,10 +1119,11 @@ const PAGE_SIZE = 50, DAILY_PAGE_SIZE = 100;
 const BOOK_ROW_CHOICES = [15, 25, 50, 100];
 let BOOK_VISIBLE_ROWS = 25;      // สมุดคุมคำร้อง: จำนวนแถวต่อหน้า (ค่าเริ่มต้น 25 ผู้ใช้เลือกเองได้ จำค่าไว้ในเครื่อง)
 try { const v = +localStorage.getItem('bookRows'); if (BOOK_ROW_CHOICES.indexOf(v) >= 0) BOOK_VISIBLE_ROWS = v; } catch (e) { /* ใช้ค่าเริ่มต้น */ }
-const SEARCH_DELAY = 150;        // ms หลังหยุดพิมพ์จึงค้นหา
+const SEARCH_DELAY = 350;        // ms หลังหยุดพิมพ์จึงค้นหา (พิมพ์ต่อเนื่องจะไม่ยิงเซิร์ฟเวอร์รัว ๆ)
+const TODAY_FRESH_MS = 30000;    // ตัวเลข "คำร้องวันนี้" ข้างเมนู ไม่ต้องถามเซิร์ฟเวอร์ถี่กว่านี้ (ถ้าไม่ได้บังคับ)
 const FRESH_MS = 10000;          // ข้อมูลที่โหลดไว้ไม่เกินนี้ ไม่ต้องโหลดซ้ำ
-const POLL_MS = 2000;             // ถามบ่อยเมื่อกำลังใช้งาน
-const POLL_IDLE_MS = 6000;        // ถามห่างขึ้นเมื่อไม่ได้แตะหน้าจอเกิน 2 นาที (ประหยัดโควตา)             // ถามเลขรุ่นข้อมูลทุกกี่ ms เพื่อให้เห็นการแก้ในชีตทันที (เพิ่มค่านี้ถ้าอยากประหยัดโควตา)
+const POLL_MS = 5000;             // ถามเมื่อกำลังใช้งาน (ทุกคำถามคือการรัน Apps Script 1 ครั้ง)
+const POLL_IDLE_MS = 15000;        // ถามห่างขึ้นเมื่อไม่ได้แตะหน้าจอเกิน 2 นาที (ประหยัดโควตา)             // ถามเลขรุ่นข้อมูลทุกกี่ ms เพื่อให้เห็นการแก้ในชีตทันที (เพิ่มค่านี้ถ้าอยากประหยัดโควตา)
 const AUTO_REFRESH_MS = 60000;   // โหลดข้อมูลล่าสุดเงียบ ๆ เพื่อให้เห็นงานที่เจ้าหน้าที่คนอื่นแก้
 /* ===== ตั้งค่า 2 ค่านี้ก่อนอัปโหลดขึ้น GitHub ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyj8lB-bbSbE2v81er2KJp-4G34b-bdXtLFINDodVNgKaXT6TTcWgHg9NrR98JF3EZZlg/exec';
@@ -1377,7 +1378,7 @@ function setTodayCount(n) {
   todayT = Date.now();
 }
 async function refreshToday(force) {
-  if (todayBusy || (!force && Date.now() - todayT < FRESH_MS)) return;
+  if (todayBusy || (!force && Date.now() - todayT < TODAY_FRESH_MS)) return;
   todayBusy = true;
   try {
     const r = await gas('getRequestsPage', { date: TODAY, page: 0, pageSize: 1 });
