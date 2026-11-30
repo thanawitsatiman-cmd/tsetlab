@@ -1462,12 +1462,12 @@ function setNotice(msg, retry) {
     : '';
 }
 
-function toast(m) {
+function toast(m, ms) {
   const t = $('#toast');
   t.textContent = m;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+  toastTimer = setTimeout(() => { t.hidden = true; }, ms || 2800);
 }
 
 /* =====================================================================
@@ -2423,9 +2423,25 @@ function setRowStatus(id, v) {
 }
 
 /** ลายนิ้วมือของแถว (วันที่+ชื่อ+เบอร์) ส่งให้เซิร์ฟเวอร์ตรวจก่อนแก้/ลบ เพราะไม่มีเลขคำร้องแล้ว ใช้เลขแถวอ้างอิง */
-function baseOf(id) {
+/* ช่องที่ส่งให้เซิร์ฟเวอร์ใช้ยืนยันว่าเป็นแถวเดิม (สถานะ/สาเหตุตรวจแยกด้วย _orig ตอนแก้ และส่งเพิ่มตอนลบ) */
+const BASE_KEYS = ['date', 'name', 'phone', 'address', 'type', 'phase', 'size', 'inPhase', 'pole'];
+const pickBase = (r, keys) => keys.reduce((o, k) => { o[k] = r[k] == null ? '' : r[k]; return o; }, {});
+function baseOf(id, full) {
   const r = state.rows.find(x => x.id === id) || (state.detailData && state.detailData.id === id ? state.detailData : null);
-  return r ? { date: r.date, name: r.name, phone: r.phone } : null;
+  return r ? pickBase(r, full ? BASE_KEYS.concat(['status', 'reason']) : BASE_KEYS) : null;
+}
+
+/** บันทึกหรือลบไม่สำเร็จ: บอกสาเหตุจากเซิร์ฟเวอร์ แล้วโหลดค่าล่าสุดมาแสดง */
+function saveFailed(title, e, id) {
+  const msg = errMsg(e);
+  toast(title + ': ' + msg, 9000);
+  memo.clear();
+  sigs.delete(state.view);
+  loadView({ silent: true, force: true });
+  if (id && state.detail === id) {
+    if (msg.indexOf('เลื่อนตำแหน่ง') >= 0) closeDrawer();   // แถวเลื่อนแล้ว เลขแถวเดิมอาจเป็นคำร้องของคนอื่น
+    else loadDetail(id);
+  }
 }
 /** เลขแถวในชีตของรายการนี้ (ตัวช่วยให้เซิร์ฟเวอร์หาแถวเร็ว) */
 function rnOf(id) {
@@ -2460,7 +2476,7 @@ function saveReason(id, arr) {
   sigs.delete(state.view);
   enqueue(id, async () => {
     try {
-      const res = await call('updateRequest', [id, { reason: next, _base: base }, rnOf(id)], true);
+      const res = await call('updateRequest', [id, { reason: next, _base: base, _orig: { reason: prev } }, rnOf(id)], true);
       noteVer(res);
       memo.clear();
       toast('อัปเดตสาเหตุแล้ว');
@@ -2468,7 +2484,7 @@ function saveReason(id, arr) {
     } catch (e) {
       console.error(e);
       if (currentReason(id) === next) setRowReason(id, prev);
-      toast('บันทึกสาเหตุไม่สำเร็จ');
+      saveFailed('บันทึกสาเหตุไม่สำเร็จ', e, id);
     }
   });
 }
@@ -2481,7 +2497,7 @@ function onStatusChange(el) {
   sigs.delete(state.view);
   enqueue(id, async () => {
     try {
-      const res = await call('updateRequest', [id, { status: next, _base: base }, rnOf(id)], true);
+      const res = await call('updateRequest', [id, { status: next, _base: base, _orig: { status: prev } }, rnOf(id)], true);
       noteVer(res);
       memo.clear();
       toast('อัปเดตสถานะแล้ว');
@@ -2489,7 +2505,7 @@ function onStatusChange(el) {
     } catch (e) {
       console.error(e);
       if (currentStatus(id) === next) setRowStatus(id, prev);
-      toast('บันทึกสถานะไม่สำเร็จ');
+      saveFailed('บันทึกสถานะไม่สำเร็จ', e, id);
     }
   });
 }
@@ -2523,7 +2539,7 @@ async function openForm(id, focus) {
   }
   editing = r ? r.id : null;
   $('#mTitle').textContent = r ? 'แก้ไขคำร้อง' : 'เพิ่มคำร้อง';
-  formRowBase = r ? { date: r.date, name: r.name, phone: r.phone } : null;
+  formRowBase = r ? pickBase(r, BASE_KEYS) : null;
   document.querySelectorAll('#form .invalid').forEach(x => x.classList.remove('invalid'));
   closeArmed = 0;
   $('#mErr').textContent = '';
@@ -2641,7 +2657,7 @@ function confirmDelete(btn) {
 async function deleteRequest(id, btn) {
   const idx = state.rows.findIndex(r => r.id === id);
   const removed = idx >= 0 ? state.rows[idx] : null;
-  const base = baseOf(id);
+  const base = baseOf(id, true);
   btn.disabled = true;
   if (removed) {
     state.rows.splice(idx, 1);
@@ -2655,13 +2671,13 @@ async function deleteRequest(id, btn) {
     toast('ลบคำร้องแล้ว');
     reloadAfterChange();
   } catch (e) {
-    toast(errMsg(e));
     if (removed) {
       state.rows.splice(idx, 0, removed);
       state.total += 1;
       if (state.view === 'daily' && !isDone(removed)) state.openCount += 1;
       renderList();
     }
+    saveFailed('ลบคำร้องไม่สำเร็จ', e);
   }
 }
 
