@@ -939,11 +939,11 @@ th, td { padding: 9px 10px; }
   .dash .dright, .dash .dgrid.two { grid-template-columns: minmax(0, 1fr); }
   .dash .kpis { gap: 12px; }
 }
-.dash .sec { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
-.dash .welcome + .sec { margin-top: 8px; }
-.dash .sec h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.dash .dsec { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
+.dash .welcome + .dsec { margin-top: 8px; }
+.dash .dsec h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
 .dash .ssub { margin: 0; font-size: 12.5px; color: var(--muted); }
-.dash .sec select { border-radius: 999px; background-color: var(--surface); border: 1px solid var(--line); padding-inline: 14px; }
+.dash .dsec select { border-radius: 999px; background-color: var(--surface); border: 1px solid var(--line); padding-inline: 14px; }
 .dash .kpis { margin-bottom: 16px; }
 .dash .dgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
 @media (max-width: 1100px) { .dash .dgrid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -957,9 +957,14 @@ th, td { padding: 9px 10px; }
 .dash .fbar { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
 .dash .fbar select { border-radius: 999px; background-color: var(--surface2); border: 1px solid var(--line); padding-inline: 14px; }
 .dash .fbar .fnote { flex: 1 1 220px; min-width: 0; text-align: right; font-size: 12px; color: var(--muted); }
-.dash .fbar + .sec { margin-top: 18px; }
+.dash .fbar + .dsec { margin-top: 18px; }
 @media (max-width: 700px) { .dash .fbar .fnote { text-align: left; flex-basis: 100%; } }
 .dash .fbar select:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 700px) {
+  .dash .fbar { display: grid; grid-template-columns: auto minmax(0, 2fr) auto minmax(0, 3fr); gap: 6px; padding: 8px 10px; }
+  .dash .fbar select { width: 100%; min-width: 0; padding-inline: 10px; }
+  .dash .fbar .fnote { display: none; }
+}
 /* แถบกรอง ปี/เดือน ค้างอยู่ใต้แถบบนเวลาเลื่อนหน้า (--barh = ความสูงแถบบน วัดด้วย JS) */
 .dash .fbar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--barh, 56px) + 8px); z-index: 15; box-shadow: var(--shadow); }
 .side .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .2); }
@@ -984,7 +989,7 @@ button.bkr:hover { background: var(--surface2); }
 .bkr .v { text-align: right; font-size: 13px; color: var(--muted); }
 .bkr .v b { color: var(--ink); font-weight: 600; }
 .bkr.zero { opacity: .55; }
-@media (max-width: 600px) { .bkr { grid-template-columns: 104px minmax(0, 1fr) 66px; } }
+@media (max-width: 600px) { .bkr { grid-template-columns: 124px minmax(0, 1fr) 66px; } }
 </style>
 </head>
 
@@ -1106,6 +1111,8 @@ function reasonLv(x) {
   if (/ไม่|ขาด|ยัง|ต้อง|ให้/.test(x)) return 2;
   return 0;
 }
+/* ชื่อระดับบนการ์ดงานค้าง: ระดับ 5 ยังไม่มีผลตรวจ จึงไม่ใช้คำว่า "สำเร็จ" เฉย ๆ */
+const lvLabel = n => (n === 5 ? 'เสร็จแล้ว รอลงผล' : LV_NAMES[n]);
 const lvVar = n => 'var(--lv' + (n || 0) + ')';
 const TCOL   = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const PAGE_SIZE = 50, DAILY_PAGE_SIZE = 100;
@@ -1155,7 +1162,7 @@ const state = {
   q: '', dq: '', ft: '', fs: '', fm: '', page: 0,   // ค้นหา + ตัวกรองของหน้ารายการ
   rows: [], total: 0, pages: 1, openCount: 0, typeCounts: {}, types: [], reasons: [], typeOpts: [], reasonOpts: [], months: [], years: [],
   summary: null, detail: null, detailData: null, frame: '',
-  by: '', bm: 'auto', bd: '', bq: '', bt: [], br: [], bs: '', bookMonths: []   // สมุดคุมคำร้อง: ปี / เดือน / ค้นหา / ประเภท(หลายค่า) / สาเหตุ(หลายค่า) / สถานะ
+  by: '', bm: 'auto', bd: '', bq: '', bt: [], br: [], bx: [], bxName: '', bs: '', bookMonths: []   // สมุดคุมคำร้อง: ปี / เดือน / ค้นหา / ประเภท(หลายค่า) / สาเหตุ(หลายค่า) / สถานะ
 };
 let editing = null;
 let authed = false, started = false;
@@ -1318,7 +1325,7 @@ function requestFor(view) {
     return { key: 'y|' + JSON.stringify(p), name: 'getRequestsPage', args: [p] };
   }
   if (view === 'book') {
-    const b = { year: state.by, month: state.bm, date: state.bd, page: state.page, pageSize: BOOK_VISIBLE_ROWS, type: state.bt, reason: state.br, status: state.bs, q: state.bq.trim() };
+    const b = { year: state.by, month: state.bm, date: state.bd, page: state.page, pageSize: BOOK_VISIBLE_ROWS, type: state.bt, reason: state.br, reasonNot: state.bx, status: state.bs, q: state.bq.trim() };
     return { key: 'b|' + JSON.stringify(b), name: 'getBookData', args: [b] };
   }
   const p = { page: state.page, pageSize: PAGE_SIZE, year: state.year, month: state.fm, type: state.ft, status: state.fs, q: state.q.trim() };
@@ -1574,7 +1581,7 @@ function msSpec(kind, id) {
   const known = uniq([...reasonList(), ...(state.reasons || []), ...state.br.filter(x => x !== '__none')]);
   return {
     opts: [['__none', 'ยังไม่ระบุสาเหตุ'], ...known.map(x => [x, x])], sel: state.br.slice(),
-    apply: arr => { state.br = arr; state.page = 0; renderBookFilters(); loadView(); }
+    apply: arr => { state.br = arr; state.bx = []; state.bxName = ''; state.page = 0; renderBookFilters(); loadView(); }
   };
 }
 
@@ -1700,7 +1707,7 @@ function renderBookFilters() {
     el.dataset.on = arr.length ? '1' : '';
   };
   put(bt, state.bt, msLabel(state.bt, 'ทุกประเภท', 'ประเภท', x => x));
-  put(br, state.br, msLabel(state.br, 'ทุกสาเหตุ', 'สาเหตุ', x => x === '__none' ? 'ยังไม่ระบุสาเหตุ' : x));
+  put(br, state.br, state.bxName ? 'งานค้างระดับ: ' + state.bxName : msLabel(state.br, 'ทุกสาเหตุ', 'สาเหตุ', x => x === '__none' ? 'ยังไม่ระบุสาเหตุ' : x));
 }
 
 const THEAD = '<thead><tr><th>วันที่</th><th>ผู้ขอ</th><th>ที่อยู่ลูกค้า</th><th>ประเภทคำร้อง</th><th>เฟส · ขนาด</th><th>สถานะ</th><th>สาเหตุ</th></tr></thead>';
@@ -1990,22 +1997,39 @@ function backlogHtml(s, scope) {
       ? '<button type="button" class="bkr" style="--c:' + color + '" data-lvgo="' + go + '" title="ดูรายการในสมุดคุมคำร้อง">' + inner + '</button>'
       : '<div class="bkr' + (v ? '' : ' zero') + '" style="--c:' + color + '">' + inner + '</div>');
   };
-  const lvRows = [1, 2, 3, 4, 5, 0].map(n => row(LV_NAMES[n], cnt[n], lvVar(n), String(n)))
+  const lvRows = [1, 2, 3, 4, 5, 0].map(n => row(lvLabel(n), cnt[n], lvVar(n), String(n)))
     .concat([row('ยังไม่ระบุสาเหตุ', none, 'var(--c6)', 'none')]).join('');
   const a = s.aging;
   const ageRows = row('ไม่เกิน 7 วัน', a.d7, 'var(--ok)') + row('8–15 วัน', a.d15, 'var(--lv3)') + row('16–30 วัน', a.d30, 'var(--lv2)') + row('เกิน 30 วัน', a.over, 'var(--lv1)');
   const oldest = s.oldestOpenDays ? ' · เก่าที่สุด ' + N(s.oldestOpenDays) + ' วัน' : '';
-  return '<div class="sec"><div><h3>งานค้าง · ' + scope + '</h3><p class="ssub">' + N(s.open) + ' คำร้องที่ยังรอผลตรวจ</p></div></div>'
+  return '<div class="dsec"><div><h3>งานค้าง · ' + scope + '</h3><p class="ssub">' + N(s.open) + ' คำร้องที่ยังรอผลตรวจ</p></div></div>'
     + '<div class="dgrid two">'
     + dcard(ICO_PIE, 'งานค้างตามระดับสาเหตุ', '<div class="hint">นับตามสาเหตุที่รุนแรงที่สุดของแต่ละคำร้อง · กดแถวเพื่อดูรายการ</div><div class="bkl">' + lvRows + '</div>')
     + dcard(ICO_CAL, 'อายุงานค้าง', '<div class="hint">นับจากวันรับคำร้องถึงวันนี้' + oldest + '</div><div class="bkl">' + ageRows + '</div>')
     + '</div>';
 }
 
+/** จอแคบ: เลื่อนกราฟให้เห็นเดือน/วันที่เลือก หรือข้อมูลล่าสุด */
+function focusCharts() {
+  $$('.dash .scroll').forEach(box => {
+    const svg = box.querySelector('svg.chart');
+    if (!svg || box.scrollWidth <= box.clientWidth) return;
+    let el = svg.querySelector('.band, rect.b.td');
+    if (!el) { const all = svg.querySelectorAll('circle.dt.a, rect.b'); el = all[all.length - 1]; }
+    if (!el) return;
+    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    box.scrollLeft += r.left + r.width / 2 - b.left - b.width / 2;
+  });
+}
+
 function renderDashboard() {
   const s = state.summary;
   if (!s) return;
   state.frame = 'dashboard';
+  /* โหลดซ้ำช่วงเดิม (รีเฟรชอัตโนมัติ) ให้คงตำแหน่งที่ผู้ใช้เลื่อนไว้ */
+  const viewKey = state.year + '|' + state.month;
+  const oldDash = $('#view .dash');
+  const keep = oldDash && oldDash.dataset.key === viewKey ? $$('.dash .scroll').map(e => e.scrollLeft) : null;
   const m = s.month, months = s.months || [], year = state.year, types = s.types || {};
   const allMode = !!s.all;                       // true = ดูทั้งปี/ทุกปี ไม่ใช่เดือนเดียว
   const scopeTxt = year ? 'ปี ' + (+year + 543) : 'ทุกปี';
@@ -2036,11 +2060,13 @@ function renderDashboard() {
   const done = Math.max(0, s.total - s.open);
   const pctOf = v => (s.total ? Math.round(v / s.total * 100) : 0);
   const arrow = d => (d > 0 ? '↑' : d < 0 ? '↓' : '→');
-  let t1;
-  if (s.previousMonthTotal) {
+  const t1 = '<div class="tr mu">' + N(months.length) + ' เดือนที่มีข้อมูล</div>';
+  /* เทียบเดือนก่อน แสดงที่หัวส่วน "รายละเอียด" ซึ่งเป็นส่วนที่ตัวเลือกเดือนมีผล */
+  let cmp = '';
+  if (!allMode && s.previousMonthTotal) {
     const p = Math.round((s.monthTotal - s.previousMonthTotal) / s.previousMonthTotal * 100);
-    t1 = '<div class="tr' + (p < 0 ? ' dn' : '') + '" title="จำนวนคำร้องของ ' + esc(fmtM(m)) + ' เทียบกับเดือนก่อนหน้า">' + esc(shortM(m)) + ' ' + N(s.monthTotal) + ' · ' + arrow(p) + ' ' + (p > 0 ? '+' : '') + p + '%<small>เทียบเดือนก่อน</small></div>';
-  } else t1 = allMode ? '<div class="tr mu">' + N(have.length) + ' เดือนที่มีข้อมูล</div>' : '<div class="tr mu">เดือนนี้ ' + N(s.monthTotal) + ' รายการ</div>';
+    cmp = ' · ' + arrow(p) + ' ' + (p > 0 ? '+' : '') + p + '% เทียบเดือนก่อน' + (m === TODAY.slice(0, 7) ? ' (เดือนนี้นับถึงวันนี้)' : '');
+  }
   const dd = s.today - s.yesterday;
   const t4 = '<div class="tr' + (dd < 0 ? ' dn' : dd === 0 ? ' mu' : '') + '" title="เมื่อวานมี ' + s.yesterday + ' รายการ">' + arrow(dd) + ' ' + (dd === 0 ? 'เท่าเมื่อวาน' : Math.abs(dd) + '<small>เทียบเมื่อวาน</small>') + '</div>';
 
@@ -2048,7 +2074,7 @@ function renderDashboard() {
     '<div class="kc"><div class="ic">' + kIc('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>') + '</div><div class="tx"><div class="l">คำร้องทั้งหมด · ' + scope + '</div><div class="v">' + N(s.total) + '</div>' + t1 + '</div>' + sparkSvg(have.map(c => c.t)) + '</div>'
     + '<div class="kc green"><div class="ic">' + kIc('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>') + '</div><div class="tx"><div class="l">ตรวจแล้ว · ' + scope + '</div><div class="v">' + N(done) + '</div><div class="tr' + (s.fail ? ' dn' : '') + '" title="ตรวจแล้ว ' + pctOf(done) + '% ของทั้งหมด">ไม่ผ่าน ' + N(s.fail || 0) + ' · ' + (done ? Math.round((s.fail || 0) / done * 100) : 0) + '%<small>ของที่ตรวจแล้ว</small></div></div>' + sparkSvg(have.map(c => c.d)) + '</div>'
     + '<div class="kc orange"><div class="ic">' + kIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>') + '</div><div class="tx"><div class="l">รอผลตรวจ · ' + scope + '</div><div class="v">' + N(s.open) + '</div><div class="tr warn">' + pctOf(s.open) + '%<small>ของทั้งหมด</small></div></div>' + sparkSvg(have.map(c => c.t - c.d)) + '</div>'
-    + '<div class="kc red"><div class="ic">' + kIc('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h4"/>') + '</div><div class="tx"><div class="l">คำร้องวันนี้</div><div class="v">' + N(s.today) + '</div>' + t4 + '</div>' + sparkSvg(daily.map(c => c.c)) + '</div>';
+    + '<div class="kc red"><div class="ic">' + kIc('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h4"/>') + '</div><div class="tx"><div class="l">คำร้องวันนี้</div><div class="v">' + N(s.today) + '</div>' + t4 + '</div></div>';
 
   const yearOpts = '<option value=""' + (year ? '' : ' selected') + '>ทุกปี</option>'
     + (state.years || []).slice().reverse().map(y => '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>ปี ' + (+y + 543) + '</option>').join('');
@@ -2076,24 +2102,24 @@ function renderDashboard() {
       + '<div class="mnm"><b>' + N(x.total) + '</b><small class="' + (x.open ? 'wn' : 'ok') + '">' + (x.open ? 'ค้าง ' + N(x.open) : 'ไม่มีค้าง') + '</small></div></div>';
   }).join('') : '<div class="empty">ไม่มีข้อมูล</div>';
 
-  const sec = (title, sub, ctl) => '<div class="sec"><div><h3>' + title + '</h3><p class="ssub">' + sub + '</p></div>' + (ctl ? '<span class="sp"></span><div class="ctl">' + ctl + '</div>' : '') + '</div>';
-  $('#view').innerHTML = '<div class="dash">'
+  const sec = (title, sub, ctl) => '<div class="dsec"><div><h3>' + title + '</h3><p class="ssub">' + sub + '</p></div>' + (ctl ? '<span class="sp"></span><div class="ctl">' + ctl + '</div>' : '') + '</div>';
+  $('#view').innerHTML = '<div class="dash" data-key="' + esc(viewKey) + '">'
     + ''
     + '<div class="fbar"><label class="sub" for="selYearW">ปี</label><select id="selYearW">' + yearOpts + '</select>'
     + '<label class="sub" for="selMonth">เดือน</label><select id="selMonth"' + (year ? '' : ' disabled title="เลือกปีก่อน จึงจะเลือกเดือนได้"') + '>' + monthOpts + '</select>'
     + '<span class="fnote">' + (year ? 'ปี ใช้กับทั้งหน้า · เดือน ใช้กับส่วน “รายละเอียด” ด้านล่าง' : 'ทุกปี = แสดงข้อมูลรวมทุกปี · เลือกปีเพื่อดูรายเดือน') + '</span></div>'
     /* ---- ส่วนที่ 1: ภาพรวมตามปี (ตัวเลือกปีอยู่ตรงหัวส่วนนี้) ---- */
-    + sec('ภาพรวม · ' + scope, N(s.total) + ' คำร้อง')
+    + sec('ภาพรวม · ' + scope, N(s.total) + ' คำร้อง' + (!year && months.length > 12 ? ' · เส้นแนวโน้มในการ์ดแสดง 12 เดือนล่าสุด' : ''))
     + '<div class="kpis">' + kpis + '</div>'
     + backlogHtml(s, scope)
-    + dcard(ICO_BAR, 'สถิติคำร้องรายเดือน',
+    + dcard(ICO_BAR, 'สถิติคำร้องรายเดือน' + (year ? '' : ' · 12 เดือนล่าสุด'),
         '<div class="lgd"><span><i style="background:var(--c1)"></i>คำร้องทั้งหมด</span><span><i style="background:color-mix(in srgb,var(--c1) 42%,var(--surface))"></i>ตรวจแล้ว</span></div>'
         + '<div class="scroll">' + lineChartSvg(cols, allMode ? '' : m) + '</div><div class="hint">คลิกที่เดือนบนกราฟเพื่อดูรายละเอียดของเดือนนั้น</div>')
     /* ---- ส่วนที่ 2: รายละเอียดรายเดือน (ตัวเลือกเดือนอยู่ตรงหัวส่วนนี้) ---- */
-    + sec(allMode ? 'รายละเอียด · ' + scopeTxt + ' (ทั้งหมด)' : 'รายละเอียดเดือน ' + fmtM(m), N(s.monthTotal) + ' คำร้อง')
+    + sec(allMode ? 'รายละเอียด · ' + scopeTxt + ' (ทั้งหมด)' : 'รายละเอียดเดือน ' + fmtM(m), N(s.monthTotal) + ' คำร้อง' + cmp)
     + dcard(ICO_PIE, 'แยกตามประเภทคำร้อง · ' + Object.keys(types).length + ' ประเภท', '<div class="hint">ทุกประเภทของ ' + mLbl + ' · % คิดจากจำนวนคำร้อง (1 คำร้องมีได้หลายประเภท)</div>' + '<div class="tgrid">' + barList(types, () => 'var(--c1)', s.monthTotal) + '</div>')
     + '<div class="dgrid two">'
-    + dcard(ICO_BAR, 'เฟส', '<div class="hint">นับเฉพาะงานที่ระบุข้อมูล</div>' + donutGen(Object.entries(s.phases || {}).sort((a, b) => b[1] - a[1]).map(x => ({ name: x[0], v: x[1], c: PH_COL[x[0]] || 'var(--c6)' })), sumOf(s.phases), 'งาน', true, 'สัดส่วนเฟส'))
+    + dcard(ICO_BAR, 'เฟส', '<div class="hint">' + mLbl + ' · นับเฉพาะงานที่ระบุข้อมูล</div>' + donutGen(Object.entries(s.phases || {}).sort((a, b) => b[1] - a[1]).map(x => ({ name: x[0], v: x[1], c: PH_COL[x[0]] || 'var(--c6)' })), sumOf(s.phases), 'งาน', true, 'สัดส่วนเฟส'))
     + dcard(ICO_PIE, 'สถานะการตรวจ', '<div class="hint">' + mLbl + ' · ผ่าน / ไม่ผ่าน / รอผลตรวจ' + (s.doneMonth ? ' · ไม่ผ่าน ' + Math.round((s.failMonth || 0) / s.doneMonth * 100) + '% ของที่ตรวจแล้ว' : '') + '</div>'
         + donutGen([
           { name: 'ผ่าน', v: s.passMonth || 0, c: 'var(--ok)' },
@@ -2102,12 +2128,14 @@ function renderDashboard() {
           { name: 'รอผลตรวจ', v: Math.max(0, (s.monthTotal || 0) - (s.doneMonth || 0)), c: 'var(--wait)' }
         ].filter(x => x.v > 0 || x.name === 'รอผลตรวจ'), s.monthTotal, 'คำร้อง', true, 'สัดส่วนสถานะการตรวจ'))
     + '</div>'
+    /* เลือกทั้งปี: กราฟเส้นด้านบนแสดงยอดรายเดือนอยู่แล้ว จึงไม่วาดกราฟแท่งซ้ำ */
     + (allMode
-      ? (year
-        ? dcard(ICO_CAL, 'จำนวนคำร้องรายเดือน · ' + (year ? scope : '12 เดือนล่าสุด'), '<div class="hint">คลิกแท่งเพื่อดูรายละเอียดของเดือนนั้น</div><div class="scroll">' + barsSvg(have.map(c => ({ k: c.k, label: c.label, c: c.t, title: c.title })), 'data-month', 'จำนวนคำร้องรายเดือน') + '</div>')
+      ? (year ? ''
         : dcard(ICO_CAL, 'จำนวนคำร้องรายปี', '<div class="hint">คลิกแท่งเพื่อดูรายละเอียดของปีนั้น · รวมทุกปี ' + N(s.total) + ' คำร้อง</div><div class="scroll">' + barsSvg((s.yearSummary || []).map(y => ({ k: y.key, label: String(+y.key + 543), c: y.total, title: 'ปี ' + (+y.key + 543) + ' · ' + y.total + ' คำร้อง' })), 'data-y', 'จำนวนคำร้องรายปี') + '</div>'))
       : dcard(ICO_CAL, 'จำนวนคำร้องรายวัน · ' + fmtM(m), '<div class="hint">คลิกแท่งเพื่อดูรายการของวันนั้น</div><div class="scroll">' + barsSvg(daily, 'data-day', 'จำนวนคำร้องรายวัน') + '</div>'))
     + '</div>';
+  if (keep) $$('.dash .scroll').forEach((e, i) => { e.scrollLeft = keep[i] || 0; });
+  else focusCharts();
 }
 
 /* =====================================================================
@@ -2690,6 +2718,12 @@ document.addEventListener('click', e => {
     if (!list.length) return;
     state.by = state.year || 'all'; state.bm = ''; state.bd = ''; state.bq = ''; state.bt = [];
     state.br = list.slice(); state.bs = '__open'; state.page = 0;
+    // การ์ดนับแต่ละคำร้องตามระดับที่รุนแรงที่สุด → ตัดคำร้องที่มีสาเหตุรุนแรงกว่าระดับที่กดออก (ระดับ 0 = ตัดทุกระดับ 1–5)
+    const lv = el.dataset.lvgo === 'none' ? -1 : +el.dataset.lvgo;
+    const higher = lv < 0 ? [] : (lv === 0 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5].filter(n => n < lv));
+    state.bx = higher.flatMap(n => (state.lvReasons || {})[n] || []);
+    state.bxName = lv < 0 ? '' : lvLabel(lv);
+    state.bt = [];
     location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
     return;
   }
