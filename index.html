@@ -2581,6 +2581,8 @@ async function submitForm(e) {
   document.querySelectorAll('#form .invalid').forEach(x => x.classList.remove('invalid'));
   const miss = [];
   if (!date) miss.push(['#f_date', 'กรอกวันที่รับคำร้อง']);
+  // ต้องมีชื่อ (คำร้องเก่าที่ไม่เคยมีชื่อ แก้ช่องอื่นได้ตามปกติ แต่คำร้องที่มีชื่ออยู่แล้วลบชื่อให้ว่างไม่ได้)
+  if (!$('#f_name').value.trim() && (!editing || (formOpened && formOpened.values.name))) miss.push(['#f_name', 'กรอกชื่อผู้ขอ']);
   if (!$('#f_type').value) miss.push(['#f_type', 'เลือกประเภทคำร้อง']);
   if (miss.length) {
     miss.forEach(m => $(m[0]).classList.add('invalid'));
