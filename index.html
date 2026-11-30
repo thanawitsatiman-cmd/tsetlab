@@ -960,8 +960,13 @@ th, td { padding: 9px 10px; }
 .dash .fbar + .dsec { margin-top: 18px; }
 @media (max-width: 700px) { .dash .fbar .fnote { text-align: left; flex-basis: 100%; } }
 .dash .fbar select:disabled { opacity: .55; cursor: not-allowed; }
+.dash.loading > :not(.fbar) { opacity: .5; pointer-events: none; transition: opacity .15s; }
+.dash .dsec { scroll-margin-top: calc(var(--barh, 56px) + 70px); }
+#dDetail { scroll-margin-top: calc(var(--barh, 56px) + 70px); }
 @media (max-width: 700px) {
-  .dash .fbar { display: grid; grid-template-columns: auto minmax(0, 2fr) auto minmax(0, 3fr); gap: 6px; padding: 8px 10px; }
+  .dash .fbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
+  .dash .dsec .ctl { width: 100%; }
+  .dash .dsec .ctl select { flex: 1; min-width: 0; }
   .dash .fbar select { width: 100%; min-width: 0; padding-inline: 10px; }
   .dash .fbar .fnote { display: none; }
 }
@@ -1343,10 +1348,12 @@ async function loadView({ silent = false, force = false } = {}) {
   const view = state.view, my = ++seq, req = requestFor(view);
   const hit = memo.get(req.key);
   if (hit && !force) {
-    showData(view, hit.data);
+    showData(view, hit.data, req);
     if (Date.now() - hit.t < FRESH_MS) return;
   }
   if (!silent) setBusy(1);
+  const dashEl = !silent && view === 'dashboard' ? $('#view .dash') : null;
+  if (dashEl) dashEl.classList.add('loading');
   try {
     let data;
     try { data = await gas(req.name, ...req.args); }
@@ -1356,13 +1363,14 @@ async function loadView({ silent = false, force = false } = {}) {
     if (!(view === 'daily' && state.day === TODAY && !state.dq.trim())) refreshToday(force);
     if (my !== seq || state.view !== view) return;
     setNotice('');
-    showData(view, data);
+    showData(view, data, req);
   } catch (e) {
     if (my !== seq || state.view !== view) return;
     setNotice(errMsg(e), true);
     if (!state.rows.length && !state.summary) clearPlaceholder(view);
   } finally {
     if (!silent) setBusy(-1);
+    if (dashEl) dashEl.classList.remove('loading');
   }
 }
 
@@ -1387,7 +1395,7 @@ async function refreshToday(force) {
   finally { todayBusy = false; }
 }
 
-function showData(view, data) {
+function showData(view, data, req) {
   if (view === 'daily' && state.day === TODAY && !state.dq.trim() && data && typeof data.total === 'number') setTodayCount(data.total);
   const sig = JSON.stringify(data);
   if (sigs.get(view) === sig) return;
@@ -1409,6 +1417,7 @@ function showData(view, data) {
       loadView(); return;
     }
     state.summary = data;
+    state.summaryYear = req && req.args ? String(req.args[0] || '') : state.year;   // ปีที่ข้อมูลชุดนี้ขอมา (หน้าวาดตามนี้ ไม่ตามค่าที่เพิ่งเปลี่ยนระหว่างรอโหลด)
     state.month = data.all ? 'all' : data.month;
     renderDashboard();
     return;
@@ -2028,10 +2037,11 @@ function renderDashboard() {
   if (!s) return;
   state.frame = 'dashboard';
   /* โหลดซ้ำช่วงเดิม (รีเฟรชอัตโนมัติ) ให้คงตำแหน่งที่ผู้ใช้เลื่อนไว้ */
-  const viewKey = state.year + '|' + state.month;
+  const year = state.summaryYear != null ? state.summaryYear : state.year;
+  const viewKey = year + '|' + (s.all ? 'all' : s.month);
   const oldDash = $('#view .dash');
   const keep = oldDash && oldDash.dataset.key === viewKey ? $$('.dash .scroll').map(e => e.scrollLeft) : null;
-  const m = s.month, months = s.months || [], year = state.year, types = s.types || {};
+  const m = s.month, months = s.months || [], types = s.types || {};
   const allMode = !!s.all;                       // true = ดูทั้งปี/ทุกปี ไม่ใช่เดือนเดียว
   const scopeTxt = year ? 'ปี ' + (+year + 543) : 'ทุกปี';
   const mLbl = allMode ? scopeTxt : fmtM(m);
@@ -2107,8 +2117,7 @@ function renderDashboard() {
   $('#view').innerHTML = '<div class="dash" data-key="' + esc(viewKey) + '">'
     + ''
     + '<div class="fbar"><label class="sub" for="selYearW">ปี</label><select id="selYearW">' + yearOpts + '</select>'
-    + '<label class="sub" for="selMonth">เดือน</label><select id="selMonth"' + (year ? '' : ' disabled title="เลือกปีก่อน จึงจะเลือกเดือนได้"') + '>' + monthOpts + '</select>'
-    + '<span class="fnote">' + (year ? 'ปี ใช้กับทั้งหน้า · เดือน ใช้กับส่วน “รายละเอียด” ด้านล่าง' : 'ทุกปี = แสดงข้อมูลรวมทุกปี · เลือกปีเพื่อดูรายเดือน') + '</span></div>'
+    + '<span class="fnote">' + (year ? 'ปี ใช้กับการ์ดสรุป งานค้าง และกราฟรายเดือน · เลือกเดือนได้ที่ส่วน “รายละเอียด” ด้านล่าง' : 'ทุกปี = แสดงข้อมูลรวมทุกปี · เลือกปีเพื่อดูรายเดือน') + '</span></div>'
     /* ---- ส่วนที่ 1: ภาพรวมตามปี (ตัวเลือกปีอยู่ตรงหัวส่วนนี้) ---- */
     + sec('ภาพรวม · ' + scope, N(s.total) + ' คำร้อง' + (!year && months.length > 12 ? ' · เส้นแนวโน้มในการ์ดแสดง 12 เดือนล่าสุด' : ''))
     + '<div class="kpis">' + kpis + '</div>'
@@ -2117,7 +2126,9 @@ function renderDashboard() {
         '<div class="lgd"><span><i style="background:var(--c1)"></i>คำร้องทั้งหมด</span><span><i style="background:color-mix(in srgb,var(--c1) 42%,var(--surface))"></i>ตรวจแล้ว</span></div>'
         + '<div class="scroll">' + lineChartSvg(cols, allMode ? '' : m) + '</div><div class="hint">คลิกที่เดือนบนกราฟเพื่อดูรายละเอียดของเดือนนั้น</div>')
     /* ---- ส่วนที่ 2: รายละเอียดรายเดือน (ตัวเลือกเดือนอยู่ตรงหัวส่วนนี้) ---- */
-    + sec(allMode ? 'รายละเอียด · ' + scopeTxt + ' (ทั้งหมด)' : 'รายละเอียดเดือน ' + fmtM(m), N(s.monthTotal) + ' คำร้อง' + cmp)
+    + '<div id="dDetail"></div>'
+    + sec(allMode ? 'รายละเอียด · ' + scopeTxt + ' (ทั้งหมด)' : 'รายละเอียดเดือน ' + fmtM(m), N(s.monthTotal) + ' คำร้อง' + cmp,
+        year ? '<label class="sub" for="selMonth">เดือน</label><select id="selMonth">' + monthOpts + '</select>' : '')
     + dcard(ICO_PIE, 'แยกตามประเภทคำร้อง · ' + Object.keys(types).length + ' ประเภท', '<div class="hint">ทุกประเภทของ ' + mLbl + ' · % คิดจากจำนวนคำร้อง (1 คำร้องมีได้หลายประเภท)</div>' + '<div class="tgrid">' + barList(types, () => 'var(--c1)', s.monthTotal) + '</div>')
     + '<div class="dgrid two">'
     + dcard(ICO_BAR, 'เฟส', '<div class="hint">' + mLbl + ' · นับเฉพาะงานที่ระบุข้อมูล</div>' + donutGen(Object.entries(s.phases || {}).sort((a, b) => b[1] - a[1]).map(x => ({ name: x[0], v: x[1], c: PH_COL[x[0]] || 'var(--c6)' })), sumOf(s.phases), 'งาน', true, 'สัดส่วนเฟส'))
@@ -2137,6 +2148,11 @@ function renderDashboard() {
     + '</div>';
   if (keep) $$('.dash .scroll').forEach((e, i) => { e.scrollLeft = keep[i] || 0; });
   else focusCharts();
+  if (state.goDetail) {   // กดเดือนจากกราฟ: ส่วนที่เปลี่ยนอยู่ด้านล่าง เลื่อนไปให้เห็น
+    state.goDetail = false;
+    const d = $('#dDetail');
+    if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
 }
 
 /* =====================================================================
@@ -2748,7 +2764,7 @@ document.addEventListener('click', e => {
   }
   if ((el = t.closest('[data-by]'))) { state.by = el.dataset.by; state.bm = 'auto'; state.bd = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-bm]'))) { state.bm = el.dataset.bm; state.bd = ''; state.page = 0; loadView(); return; }
-  if ((el = t.closest('[data-month]'))) { state.month = el.dataset.month; if (!state.year) state.year = state.month.slice(0, 4); loadView(); return; }
+  if ((el = t.closest('[data-month]'))) { state.month = el.dataset.month; if (!state.year) state.year = state.month.slice(0, 4); state.goDetail = true; loadView(); return; }
   if ((el = t.closest('[data-y]'))) { state.year = el.dataset.y; state.month = ''; loadView(); return; }
   if ((el = t.closest('[data-day]'))) { state.day = el.dataset.day; location.hash = 'daily'; return; }
   if (t.closest('.dback, [data-close]')) { closeDrawer(); return; }
@@ -2760,7 +2776,7 @@ document.addEventListener('change', e => {
   if (t.matches('select[data-st]')) { onStatusChange(t); return; }
   if (t.closest('#mpop')) { onPopChange(t); return; }
   switch (t.id) {
-    case 'selMonth': state.month = t.value; loadView(); break;
+    case 'selMonth': state.month = t.value; loadView(); break;   // ช่องเลือกเดือนอยู่ที่ส่วนรายละเอียดอยู่แล้ว ไม่ต้องเลื่อนหน้า
     case 'selYear': case 'selYearD': case 'selYearW': state.year = t.value; state.fm = ''; state.month = ''; state.page = 0; loadView(); break;
     case 'fm': state.fm = t.value; state.page = 0; loadView(); break;
     case 'ft': state.ft = t.value; state.page = 0; loadView(); break;
