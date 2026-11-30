@@ -2549,7 +2549,7 @@ async function openForm(id, focus) {
   $('#f_addr').value = r ? r.address || '' : '';
   $('#f_phone').value = r ? r.phone || '' : '';
   fillSel('#f_type', ['', ...typeList()], r ? r.type : '');
-  fillSel('#f_phase', ['1P', '3P', '-'], r && r.phase);
+  fillSel('#f_phase', ['1P', '3P', '-'], (r && r.phase) || '-');   // เริ่มต้น "-" (คำร้องเก่าที่ไม่มีเฟสก็แสดง - ไม่ใช่ 1P)
   fillSel('#f_in', ['-', 'A', 'B', 'C'], (r && r.inPhase) || '-');
   fillSel('#f_pole', ['-', '8', '9', '12', '12.20', '12.30', '14', '14.30'], r && String(r.pole || '-'));
   fillSel('#f_size', ['', ...SIZE_OPTS], r && r.size && r.size !== '-' ? r.size : '');
