@@ -184,8 +184,6 @@ nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .bar-in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 10px; }
-.yearsel { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.yearsel select { color: var(--ink); font-weight: 600; }
 
 main {
   max-width: 1240px; margin: 0 auto; padding-block: 20px 48px;
@@ -1049,7 +1047,6 @@ button.bkr:hover { background: var(--surface2); }
     <header class="bar"><div class="bar-in">
       <button type="button" class="navbtn" id="btnNav" aria-label="ซ่อนหรือแสดงเมนู" aria-expanded="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="sp"></div>
-      <label class="yearsel" for="selYear" id="yearWrap" hidden>ปี พ.ศ.<select id="selYear" aria-label="เลือกปี"></select></label>
       <button class="btn" id="btnRefresh" type="button" title="โหลดข้อมูลล่าสุดจาก Google Sheets">↻ รีเฟรช</button>
       <button class="btn pri" id="btnAdd" type="button">+ เพิ่มคำร้อง</button>
     </div></header>
@@ -1120,7 +1117,7 @@ function reasonLv(x) {
 const lvLabel = n => (n === 5 ? 'เสร็จแล้ว รอลงผล' : LV_NAMES[n]);
 const lvVar = n => 'var(--lv' + (n || 0) + ')';
 const TCOL   = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
-const PAGE_SIZE = 50, DAILY_PAGE_SIZE = 100;
+const DAILY_PAGE_SIZE = 100;
 const BOOK_ROW_CHOICES = [15, 25, 50, 100];
 let BOOK_VISIBLE_ROWS = 25;      // สมุดคุมคำร้อง: จำนวนแถวต่อหน้า (ค่าเริ่มต้น 25 ผู้ใช้เลือกเองได้ จำค่าไว้ในเครื่อง)
 try { const v = +localStorage.getItem('bookRows'); if (BOOK_ROW_CHOICES.indexOf(v) >= 0) BOOK_VISIBLE_ROWS = v; } catch (e) { /* ใช้ค่าเริ่มต้น */ }
@@ -1128,7 +1125,8 @@ const SEARCH_DELAY = 350;        // ms หลังหยุดพิมพ์�
 const TODAY_FRESH_MS = 30000;    // ตัวเลข "คำร้องวันนี้" ข้างเมนู ไม่ต้องถามเซิร์ฟเวอร์ถี่กว่านี้ (ถ้าไม่ได้บังคับ)
 const FRESH_MS = 10000;          // ข้อมูลที่โหลดไว้ไม่เกินนี้ ไม่ต้องโหลดซ้ำ
 const POLL_MS = 5000;             // ถามเมื่อกำลังใช้งาน (ทุกคำถามคือการรัน Apps Script 1 ครั้ง)
-const POLL_IDLE_MS = 15000;        // ถามห่างขึ้นเมื่อไม่ได้แตะหน้าจอเกิน 2 นาที (ประหยัดโควตา)             // ถามเลขรุ่นข้อมูลทุกกี่ ms เพื่อให้เห็นการแก้ในชีตทันที (เพิ่มค่านี้ถ้าอยากประหยัดโควตา)
+const POLL_IDLE_MS = 15000;      // ถามห่างขึ้นเมื่อไม่ได้ใช้งานนานเกิน IDLE_AFTER_MS (ประหยัดโควตา)
+const IDLE_AFTER_MS = 2 * 60 * 1000;   // 2 นาที
 const AUTO_REFRESH_MS = 60000;   // โหลดข้อมูลล่าสุดเงียบ ๆ เพื่อให้เห็นงานที่เจ้าหน้าที่คนอื่นแก้
 /* ===== ตั้งค่า 2 ค่านี้ก่อนอัปโหลดขึ้น GitHub ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyj8lB-bbSbE2v81er2KJp-4G34b-bdXtLFINDodVNgKaXT6TTcWgHg9NrR98JF3EZZlg/exec';
@@ -1165,8 +1163,8 @@ const state = {
   view: 'dashboard', canWrite: false, canDelete: false, me: null,
   year: String(new Date().getFullYear()), month: '', day: TODAY,   // เริ่มที่ปีปัจจุบัน (ถ้าไม่มีข้อมูลปีนี้ จะถอยไปปีล่าสุดที่มีข้อมูลอัตโนมัติ)
              // ตัวกรองปี / เดือนของภาพรวม / วันของหน้ารายวัน
-  q: '', dq: '', ft: '', fs: '', fm: '', page: 0,   // ค้นหา + ตัวกรองของหน้ารายการ
-  rows: [], total: 0, pages: 1, openCount: 0, typeCounts: {}, types: [], reasons: [], typeOpts: [], reasonOpts: [], months: [], years: [],
+  dq: '', page: 0,   // ค้นหาในหน้ารายวัน + หน้าปัจจุบันของตาราง
+  rows: [], total: 0, pages: 1, openCount: 0, typeCounts: {}, types: [], reasons: [], typeOpts: [], reasonOpts: [], years: [],
   summary: null, detail: null, detailData: null, frame: '',
   by: '', bm: 'auto', bd: '', bq: '', bt: [], br: [], bx: [], bxName: '', bs: '', bookMonths: []   // สมุดคุมคำร้อง: ปี / เดือน / ค้นหา / ประเภท(หลายค่า) / สาเหตุ(หลายค่า) / สถานะ
 };
@@ -1334,8 +1332,6 @@ function requestFor(view) {
     const b = { year: state.by, month: state.bm, date: state.bd, page: state.page, pageSize: BOOK_VISIBLE_ROWS, type: state.bt, reason: state.br, reasonNot: state.bx, status: state.bs, q: state.bq.trim() };
     return { key: 'b|' + JSON.stringify(b), name: 'getBookData', args: [b] };
   }
-  const p = { page: state.page, pageSize: PAGE_SIZE, year: state.year, month: state.fm, type: state.ft, status: state.fs, q: state.q.trim() };
-  return { key: 'a|' + JSON.stringify(p), name: 'getRequestsPage', args: [p] };
 }
 
 /**
@@ -1401,7 +1397,7 @@ function showData(view, data, req) {
   if (sigs.get(view) === sig) return;
   sigs.set(view, sig);
   if (data.years) state.years = data.years;
-  updateYearSelector();
+  renderBookTree();
   if (view === 'book') {
     const pg = data.page;
     state.by = data.year; state.bm = data.month; state.bookMonths = data.months || [];
@@ -1429,7 +1425,6 @@ function showData(view, data, req) {
   state.openCount = data.openCount || 0;
   state.typeCounts = data.typeCounts || {};
   state.types = data.types || [];
-  state.months = data.months || [];
   renderList();
 }
 
@@ -1483,35 +1478,11 @@ function toast(m, ms) {
 /* =====================================================================
    5. ส่วนประกอบที่ใช้ร่วมกัน (ตัวเลือก, ปุ่มสถานะ, แถวตาราง)
    ===================================================================== */
-/** กล่องติ๊กหลายข้อในฟอร์ม (ค่าเก่าที่ไม่อยู่ในรายการ จะแสดงให้ติ๊กต่อได้) */
-function fillChecks(id, list, selected, colored) {
-  const all = uniq([...list, ...selected]);
-  const box = $(id);
-  const old = box.previousElementSibling;
-  if (old && old.classList.contains('ckq')) old.remove();
-  box.classList.toggle('scroll', all.length > 10);
-  if (all.length > 10) box.insertAdjacentHTML('beforebegin', '<input type="search" class="ckq" placeholder="พิมพ์ค้นหา..." aria-label="ค้นหาตัวเลือก" autocomplete="off" data-for="' + id + '">');
-  box.innerHTML = all.map(x =>
-    '<label class="ckb' + (colored ? ' lvc' : '') + '"' + (colored ? ' style="--lv:' + lvVar(reasonLv(x)) + '"' : '') + '><input type="checkbox" value="' + esc(x) + '"' + (selected.includes(x) ? ' checked' : '') + '><span>' + esc(x) + '</span></label>').join('');
-}
-const getChecks = id => $$(id + ' input:checked').map(i => i.value);
-
 function fillSel(id, arr, cur) {
   const el = $(id);
   el.innerHTML = arr.map(x => '<option value="' + esc(x) + '">' + esc(x === '' ? '— ยังไม่ระบุ —' : x) + '</option>').join('');
   if (cur && !arr.includes(cur)) el.insertAdjacentHTML('beforeend', '<option value="' + esc(cur) + '">' + esc(cur) + '</option>');
   el.value = cur || arr[0] || '';
-}
-
-/** ตั้งตัวเลือกของ <select> ใหม่เฉพาะเมื่อรายการเปลี่ยน (ไม่รบกวนตอนผู้ใช้กำลังเลือก) */
-function setOptions(sel, items, cur) {
-  const list = items.slice();
-  if (cur && !list.some(x => x[0] === cur)) list.push([cur, cur]);
-  const sig = JSON.stringify(list) + '|' + cur;
-  if (sel.dataset.sig === sig) return;
-  sel.dataset.sig = sig;
-  sel.innerHTML = list.map(x => '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>').join('');
-  sel.value = cur;
 }
 
 function statusCell(r, big) {
@@ -1740,10 +1711,8 @@ function tableHtml(rows, emptyMsg, cls) {
     : '<div class="panel empty">' + emptyMsg + '</div>';
 }
 
-/** จำนวนรายการต่อหน้า: สมุดคุมคำร้อง = 15 (ตามจำนวนแถวที่เห็น) หน้าอื่นใช้ PAGE_SIZE */
-const listPageSize = () => (state.view === 'book' ? BOOK_VISIBLE_ROWS : PAGE_SIZE);
 function pagerHtml(withRange) {
-  const size = listPageSize(), total = state.total, cur = state.page, last = Math.max(0, state.pages - 1);
+  const size = BOOK_VISIBLE_ROWS, total = state.total, cur = state.page, last = Math.max(0, state.pages - 1);
   const sizeSel = state.view === 'book'
     ? '<label class="pgsize">แถวต่อหน้า <select id="pgSize" data-pgsize aria-label="จำนวนแถวต่อหน้า">'
       + BOOK_ROW_CHOICES.map(n => '<option value="' + n + '"' + (n === size ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
@@ -1795,18 +1764,6 @@ function syncNav() {
     $('#bookKids').classList.remove('collapsed');
     $('#treeTog').setAttribute('aria-expanded', 'true');
   }
-}
-
-function updateYearSelector() {
-  renderBookTree();
-  const w = $('#yearWrap'), s = $('#selYear'), years = state.years || [];
-  w.hidden = true; return;   // ช่องเลือกปีของภาพรวมย้ายไปอยู่ในการ์ดกราฟแล้ว
-  w.hidden = false;
-  const sig = years.join(',') + '|' + state.year;
-  if (s.dataset.sig === sig) return;
-  s.dataset.sig = sig;
-  s.innerHTML = '<option value="">ทุกปี</option>' + years.slice().reverse().map(y => '<option value="' + y + '">' + (+y + 543) + '</option>').join('');
-  s.value = state.year;
 }
 
 /* =====================================================================
@@ -1909,30 +1866,6 @@ function lineChartSvg(cols, sel) {
   return '<svg class="chart lchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="สถิติคำร้องรายเดือน">' + g + '</svg>';
 }
 
-/** โดนัทแยกตามประเภท: 4 ประเภทมากสุด + อื่น ๆ */
-const DN_COL = ['var(--c1)', 'var(--c4)', 'var(--c3)', 'var(--c2)'], DN_OTHER = 'color-mix(in srgb, var(--c6) 55%, var(--surface))';
-function donutHtml(types, centerNum) {
-  const e = Object.entries(types || {}).sort((a, b) => b[1] - a[1]);
-  const sum = e.reduce((a, x) => a + x[1], 0);
-  if (!sum) return '<div class="empty">ไม่มีข้อมูล</div>';
-  const items = e.slice(0, 4).map((x, i) => ({ name: x[0], v: x[1], c: DN_COL[i] }));
-  const rest = e.slice(4).reduce((a, x) => a + x[1], 0);
-  if (rest) items.push({ name: 'อื่น ๆ (' + (e.length - 4) + ' ประเภท)', v: rest, c: DN_OTHER, other: true });
-  const R0 = 62, C = 2 * Math.PI * R0, gap = items.length > 1 ? 2.5 : 0;
-  let acc = 0, arcs = '';
-  items.forEach(it => {
-    const len = it.v / sum * C;
-    arcs += '<circle cx="90" cy="90" r="' + R0 + '" fill="none" style="stroke:' + it.c + '" stroke-width="26" stroke-dasharray="' + Math.max(len - gap, .5).toFixed(2) + ' ' + C.toFixed(2)
-      + '" stroke-dashoffset="' + (-acc).toFixed(2) + '"><title>' + esc(it.name) + ' · ' + it.v + '</title></circle>';
-    acc += len;
-  });
-  const svg = '<svg viewBox="0 0 180 180" role="img" aria-label="สัดส่วนประเภทคำร้อง"><g transform="rotate(-90 90 90)">' + arcs + '</g>'
-    + '<circle cx="90" cy="90" r="48" fill="var(--surface2)"/>'
-    + '<text class="num" x="90" y="92" text-anchor="middle">' + centerNum.toLocaleString('th-TH') + '</text><text class="cap" x="90" y="110" text-anchor="middle">ทั้งหมด</text></svg>';
-  const lg = items.map((it, i) => '<div><i class="rk' + (it.other ? ' ot' : '') + '" style="background:' + it.c + '">' + (it.other ? '…' : i + 1) + '</i><span title="' + esc(it.name) + '">' + esc(it.name) + '</span><b>' + (it.v / sum * 100).toFixed(1) + '%</b></div>').join('');
-  return '<div class="dn">' + svg + '<div class="dlg">' + lg + '</div></div>';
-}
-
 /** โดนัททั่วไป: items = [{name, v, c, tip?}] · wide = วงซ้าย คำอธิบายขวา */
 function donutGen(items, centerNum, cap, wide, label) {
   const sum = items.reduce((a, x) => a + x.v, 0);
@@ -1952,30 +1885,6 @@ function donutGen(items, centerNum, cap, wide, label) {
   const lg = items.map(it => '<div><i style="background:' + it.c + '"></i><span title="' + esc(it.tip || it.name) + '">' + esc(it.name) + '</span><b>' + it.v + ' <em>· ' + Math.round(it.v / sum * 100) + '%</em></b></div>').join('');
   return '<div class="dn' + (wide === 'one' ? ' one' : wide ? ' wide' : '') + '">' + svg + '<div class="dlg">' + lg + '</div></div>';
 }
-
-/** แยกตามประเภทคำร้อง: 6 ประเภทมากสุดมีสีของตัวเอง ที่เหลือรวมเป็น "อื่น ๆ" */
-const DN_PAL = ['var(--c1)', 'var(--c4)', 'var(--c3)', 'var(--c2)', 'var(--c5)', 'var(--c6)'];
-function donutFull(types, centerNum) {
-  const e = Object.entries(types || {}).sort((a, b) => b[1] - a[1]);
-  const items = e.slice(0, DN_PAL.length).map((x, i) => ({ name: x[0], v: x[1], c: DN_PAL[i] }));
-  const restArr = e.slice(DN_PAL.length), rest = restArr.reduce((a, x) => a + x[1], 0);
-  if (rest) items.push({ name: 'อื่น ๆ (' + restArr.length + ' ประเภท)', v: rest, c: DN_OTHER, tip: restArr.map(x => x[0] + ' ' + x[1]).join(', ') });
-  return donutGen(items, centerNum, 'คำร้อง', true, 'สัดส่วนแยกตามประเภทคำร้อง');
-}
-
-const BUILDING_SVG = '<svg class="bld" viewBox="0 0 190 110" aria-hidden="true">'
-  + '<defs><pattern id="bwin" width="18" height="14" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="11" height="8" rx="1.5" fill="#9a78c8"/></pattern></defs>'
-  + '<rect x="0" y="100" width="190" height="3" rx="1.5" fill="#cdbde6"/>'
-  + '<polygon points="140,40 160,29 160,88 140,100" fill="#c3aee0" stroke="#6a2c91" stroke-width="1.2" stroke-linejoin="round"/>'
-  + '<polygon points="40,40 60,29 160,29 140,40" fill="#d8cbeb" stroke="#6a2c91" stroke-width="1.2" stroke-linejoin="round"/>'
-  + '<rect x="40" y="40" width="100" height="60" fill="#ece5f6" stroke="#6a2c91" stroke-width="1.2"/>'
-  + '<rect x="46" y="48" width="88" height="32" fill="url(#bwin)"/>'
-  + '<rect x="80" y="82" width="20" height="18" rx="1.5" fill="#6a2c91"/>'
-  + '<rect x="68" y="10" width="76" height="24" rx="4" fill="#fff" stroke="#6a2c91" stroke-width="1.4"/>'
-  + '<text x="106" y="28" text-anchor="middle" font-size="17" font-weight="800" fill="#5d2f93" font-family="sans-serif">PEA</text>'
-  + '<rect x="13" y="76" width="5" height="24" fill="#5d2f93"/><circle cx="15" cy="64" r="15" fill="#8a56c4"/><circle cx="26" cy="72" r="10" fill="#a373d6"/>'
-  + '<rect x="170" y="80" width="4" height="20" fill="#5d2f93"/><circle cx="172" cy="70" r="13" fill="#8a56c4"/><circle cx="181" cy="78" r="8" fill="#a373d6"/>'
-  + '</svg>';
 
 function dcard(icon, title, body, extra, cls) {
   return '<section class="dcard' + (cls ? ' ' + cls : '') + '"><div class="dch">' + icon + '<span>' + title + '</span>' + (extra ? '<span class="sp"></span>' + extra : '') + '</div><div class="dcb">' + body + '</div></section>';
@@ -2156,7 +2065,7 @@ function renderDashboard() {
 }
 
 /* =====================================================================
-   7. หน้าคำร้องทั้งหมด / หน้ารายวัน
+   7. สมุดคุมคำร้อง / หน้ารายวัน
       โครงหน้า (ช่องค้นหา ตัวกรอง) สร้างครั้งเดียวต่อหน้า
       เวลาข้อมูลเปลี่ยน วาดใหม่เฉพาะตารางกับตัวเลขหน้า ช่องค้นหาจึงไม่หาย
    ===================================================================== */
@@ -2166,7 +2075,6 @@ function buildFrame() {
   state.rows = []; state.total = 0; state.pages = 1; state.page = 0;
   sigs.delete(view);
   syncNav();
-  updateYearSelector();   // ซ่อน/แสดงช่องเลือกปีทันทีที่เปลี่ยนหน้า
 
   if (view === 'dashboard') {
     if (state.summary) renderDashboard();
@@ -2174,22 +2082,7 @@ function buildFrame() {
     return;
   }
 
-  if (view === 'all') {
-    $('#view').innerHTML =
-      '<div class="head"><div><h2>คำร้องทั้งหมด</h2><div class="sub" id="allSub"></div></div></div>'
-      + '<div class="ctl mb">'
-      + '<input type="search" id="fq" placeholder="ค้นหาชื่อ ที่อยู่ เบอร์โทร" value="' + esc(state.q) + '" style="min-width:360px">'
-      + '<select id="fm"></select><select id="ft"></select>'
-      + '<select id="fs"><option value="">ทุกสถานะ</option><option value="__open">รอผลตรวจ</option><option value="__pass">ผ่าน</option><option value="__fail">ไม่ผ่าน</option></select>'
-      + '</div>'
-      + '<div id="tbl"><div class="panel empty">กำลังโหลดคำร้อง…</div></div><div class="pager" id="pager"></div>';
-    $('#fs').value = state.fs;
-    fillFilters();
-    return;
-  }
-
   if (view === 'book') {
-    $('#yearWrap').hidden = true;
     $('#view').innerHTML =
       '<div class="head"><div><h2>สมุดคุมคำร้องขอใช้ไฟ</h2><div class="sub" id="bkSub">กำลังโหลด…</div></div></div>'
       + '<div class="bk-years" id="bkYears" role="group" aria-label="เลือกปี พ.ศ."></div>'
@@ -2218,11 +2111,6 @@ function buildFrame() {
     + '<div class="bk-hint">คลิกแถวเพื่อดูรายละเอียดและจัดการคำร้อง</div>'
     + '<div id="tbl"><div class="panel empty">กำลังโหลดคำร้อง…</div></div><div class="pager" id="pager"></div>';
   renderDailyHead();
-}
-
-function fillFilters() {
-  setOptions($('#fm'), [['', 'ทุกเดือน'], ...state.months.slice().reverse().map(m => [m, fmtM(m)])], state.fm);
-  setOptions($('#ft'), [['', 'ทุกประเภท'], ...(state.types.length ? state.types : TYPES).map(t => [t, t])], state.ft);
 }
 
 function renderDailyHead() {
@@ -2308,16 +2196,9 @@ function renderBook() {
 function renderList() {
   if (state.frame !== state.view || !$('#tbl')) return;
   if (state.view === 'book') { renderBook(); return; }
-  if (state.view === 'all') {
-    $('#allSub').textContent = 'พบ ' + state.total.toLocaleString('th-TH') + ' รายการ' + (state.year ? ' ของปี ' + (+state.year + 543) : '');
-    fillFilters();
-    $('#tbl').innerHTML = tableHtml(state.rows, 'ไม่พบรายการที่ตรงกับตัวกรอง');
-    $('#pager').innerHTML = pagerHtml(true);
-  } else {
-    renderDailyMeta();
-    $('#tbl').innerHTML = tableHtml(state.rows, 'ไม่มีคำร้องในวันที่เลือก', 'fit');
-    $('#pager').innerHTML = pagerHtml(false);
-  }
+  renderDailyMeta();
+  $('#tbl').innerHTML = tableHtml(state.rows, 'ไม่มีคำร้องในวันที่เลือก', 'fit');
+  $('#pager').innerHTML = pagerHtml(false);
 }
 
 /* =====================================================================
@@ -2762,7 +2643,6 @@ document.addEventListener('click', e => {
     location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
     return;
   }
-  if ((el = t.closest('[data-by]'))) { state.by = el.dataset.by; state.bm = 'auto'; state.bd = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-bm]'))) { state.bm = el.dataset.bm; state.bd = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-month]'))) { state.month = el.dataset.month; if (!state.year) state.year = state.month.slice(0, 4); state.goDetail = true; loadView(); return; }
   if ((el = t.closest('[data-y]'))) { state.year = el.dataset.y; state.month = ''; loadView(); return; }
@@ -2777,10 +2657,7 @@ document.addEventListener('change', e => {
   if (t.closest('#mpop')) { onPopChange(t); return; }
   switch (t.id) {
     case 'selMonth': state.month = t.value; loadView(); break;   // ช่องเลือกเดือนอยู่ที่ส่วนรายละเอียดอยู่แล้ว ไม่ต้องเลื่อนหน้า
-    case 'selYear': case 'selYearD': case 'selYearW': state.year = t.value; state.fm = ''; state.month = ''; state.page = 0; loadView(); break;
-    case 'fm': state.fm = t.value; state.page = 0; loadView(); break;
-    case 'ft': state.ft = t.value; state.page = 0; loadView(); break;
-    case 'fs': state.fs = t.value; state.page = 0; loadView(); break;
+    case 'selYearW': state.year = t.value; state.month = ''; state.page = 0; loadView(); break;
     case 'bs': state.bs = t.value; state.page = 0; loadView(); break;
     case 'bd':
       if (!/^\d{4}-\d{2}$/.test(state.bm)) break;
@@ -2792,8 +2669,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('input', e => {
   const id = e.target.id;
-  if (id === 'fq') state.q = e.target.value;
-  else if (id === 'dq') state.dq = e.target.value;
+  if (id === 'dq') state.dq = e.target.value;
   else if (id === 'bq') state.bq = e.target.value;
   else return;
   state.page = 0;
@@ -2862,7 +2738,7 @@ async function pollVersion() {
 let lastActive = Date.now();
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true }));
 (function schedulePoll() {
-  const idle = Date.now() - lastActive > 300000;
+  const idle = Date.now() - lastActive > IDLE_AFTER_MS;
   setTimeout(async () => { await pollVersion(); schedulePoll(); }, idle ? POLL_IDLE_MS : POLL_MS);
 })();
 document.addEventListener('visibilitychange', () => {
