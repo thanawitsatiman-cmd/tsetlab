@@ -1012,7 +1012,6 @@ button.bkr:hover { background: var(--surface2); }
 .kdash .kyears button:hover { color: var(--ink); }
 .kdash .kyears button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(43, 30, 64, .16); }
 .kdash .kadd { border-radius: 12px; padding: 10px 18px; font-weight: 600; }
-body.on-dash #btnAdd { display: none; }
 
 .kdash .kalert { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px;
   background: var(--bad-soft); border: 1px solid color-mix(in srgb, var(--bad) 24%, transparent); color: var(--bad); }
@@ -2196,8 +2195,7 @@ function renderDashboard() {
   const pills = yrs.map(y => '<button type="button" data-kyear="' + y + '" class="' + (String(year) === String(y) ? 'on' : '') + '">' + (+y + 543) + '</button>').join('')
     + '<button type="button" data-kyear="" class="' + (year ? '' : 'on') + '">ทุกปี</button>';
   const head = '<div class="kh"><div><h2>ภาพรวมคำร้องขอใช้ไฟ</h2><p>' + esc(fmt(TODAY, { day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div><span class="sp"></span>'
-    + '<div class="kyears" role="group" aria-label="เลือกปี">' + pills + '</div>'
-    + '<button type="button" class="btn pri kadd" data-kgo="add">+ เพิ่มคำร้อง</button></div>';
+    + '<div class="kyears" role="group" aria-label="เลือกปี">' + pills + '</div></div>';
 
   $('#view').innerHTML = '<div class="kdash" data-key="' + esc(viewKey) + '">' + head + alertHtml + kpis
     + '<div class="kmid">' + chartCard + agingCard + '</div>'
@@ -2920,7 +2918,6 @@ function route() {
   if (ym) { by = String(+ym[1] - 543); h = 'book'; }   // #book-2569 = สมุดของปี พ.ศ. 2569
   else if (h === 'book') by = 'all';                    // #book = รวมทุกปี
   state.view = ['dashboard', 'daily', 'book'].includes(h) ? h : 'dashboard';
-  document.body.classList.toggle('on-dash', state.view === 'dashboard');
   if (state.view === 'book' && state.by !== by) { state.by = by; state.bm = 'auto'; state.bd = ''; }
   buildFrame();
   loadView();
