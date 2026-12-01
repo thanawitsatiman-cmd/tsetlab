@@ -993,6 +993,101 @@ button.bkr:hover { background: var(--surface2); }
 .bkr .v b { color: var(--ink); font-weight: 600; }
 .bkr.zero { opacity: .55; }
 @media (max-width: 600px) { .bkr { grid-template-columns: 124px minmax(0, 1fr) 66px; } }
+
+/* =====================================================================
+   หน้าภาพรวม แบบ K  (ครอบด้วย .kdash ไม่กระทบหน้าอื่น)
+   ===================================================================== */
+.kdash {
+  --kd: var(--c1); --ko: var(--c3);
+  --ka1: color-mix(in srgb, var(--c1) 42%, var(--surface)); --ka2: var(--c1); --ka3: var(--c3); --ka4: var(--no);
+  display: flex; flex-direction: column; gap: 16px; transition: opacity .15s;
+}
+.kdash.loading { opacity: .6; }
+.kdash .kh { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.kdash .kh h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.3; }
+.kdash .kh p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.kdash .sp { flex: 1; }
+.kdash .kyears { display: flex; gap: 2px; padding: 4px; background: var(--surface2); border-radius: 12px; }
+.kdash .kyears button { border: 0; background: none; padding: 7px 16px; border-radius: 9px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.kdash .kyears button:hover { color: var(--ink); }
+.kdash .kyears button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(43, 30, 64, .16); }
+.kdash .kadd { border-radius: 12px; padding: 10px 18px; font-weight: 600; }
+body.on-dash #btnAdd { display: none; }
+
+.kdash .kalert { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px;
+  background: var(--bad-soft); border: 1px solid color-mix(in srgb, var(--bad) 24%, transparent); color: var(--bad); }
+.kdash .kalert .tx { flex: 1; min-width: 200px; color: var(--ink); }
+.kdash .kalert .tx b { color: var(--bad); }
+.kdash .kalert button { border: 0; background: var(--bad); color: var(--surface); border-radius: 10px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+.kdash .kalert button:hover { filter: brightness(1.08); }
+
+.kdash .kkpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kdash .kkc { position: relative; min-width: 0; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.kdash .kkc .ic { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--kc) 14%, var(--surface)); color: var(--kc); }
+.kdash .kkc .l { font-size: 13px; color: var(--muted); padding-right: 42px; }
+.kdash .kkc .v { font-size: 32px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+.kdash .kkc .v.wait { color: var(--warn); }
+.kdash .kkc .s { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.kdash .kkc .pb { height: 6px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin-top: 8px; }
+.kdash .kkc .pb i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+
+.kdash .kmid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; }
+.kdash .kbot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kdash .kcard { min-width: 0; padding: 18px 20px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+.kdash .kcard h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.kdash .kcard p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.kdash .kch { display: flex; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.kdash .klegend { display: flex; gap: 14px; font-size: 12.5px; padding-top: 2px; }
+.kdash .klegend span, .kdash .klg div { display: flex; align-items: center; gap: 7px; }
+.kdash .klegend i, .kdash .klg i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+
+.kdash .kchart { display: block; width: 100%; min-width: 560px; height: auto; }
+.kdash .kchart text { font-family: var(--font); fill: var(--muted); font-size: 11px; }
+.kdash .kchart .vn { fill: var(--ink); }
+.kdash .kchart .kbase { stroke: var(--line); stroke-width: 1; }
+.kdash .kchart .hit { fill: transparent; }
+.kdash .kchart .kb-d { fill: var(--kd); }
+.kdash .kchart .kb-o { fill: var(--ko); }
+.kdash .kchart g.kcol { cursor: pointer; }
+.kdash .kchart g.kcol:hover .hit { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+.kdash .kdn { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 12px; }
+.kdash .kdn svg { width: 190px; height: 190px; }
+.kdash .kdn .num { font-size: 28px; font-weight: 700; fill: var(--ink); font-family: var(--font); }
+.kdash .kdn .cap { font-size: 12px; fill: var(--muted); font-family: var(--font); }
+.kdash .klg { width: 100%; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }
+.kdash .klg span { flex: 1; min-width: 0; }
+.kdash .klg b { font-variant-numeric: tabular-nums; }
+.kdash .klg .red { color: var(--bad); font-weight: 600; }
+
+.kdash .klist { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.kdash .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; width: 100%; text-align: left; padding: 4px 6px; margin: 0 -6px;
+  border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 13.5px; }
+.kdash .krow:hover { background: var(--surface2); }
+.kdash .krow .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kdash .krow b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.kdash .krow b em { font-style: normal; font-weight: 400; color: var(--muted); }
+.kdash .krow .t { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
+.kdash .krow .t i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+.kdash .kmore { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.kdash .kphase { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.kdash .kphase b { color: var(--ink); }
+.kdash .empty { padding: 18px 0; color: var(--muted); text-align: center; }
+
+@media (max-width: 1000px) {
+  .kdash .kmid, .kdash .kbot { grid-template-columns: minmax(0, 1fr); }
+  .kdash .kkpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .kdash { gap: 12px; }
+  .kdash .kh h2 { font-size: 20px; }
+  .kdash .kkpis { gap: 12px; }
+  .kdash .kkc { padding: 14px; }
+  .kdash .kkc .v { font-size: 26px; }
+  .kdash .kcard { padding: 16px; }
+  .kdash .kyears button { padding: 7px 12px; }
+}
 </style>
 </head>
 
@@ -1321,7 +1416,7 @@ let lastLoad = 0;
 
 function requestFor(view) {
   if (view === 'dashboard') {
-    const mo = state.year ? state.month : 'all';   // ทุกปี = ภาพรวมทุกปีเสมอ ไม่เลือกเดือน
+    const mo = 'all';   // แบบ K: ภาพรวมทั้งปี/ทุกปีเสมอ ไม่เลือกเดือน
     return { key: 'd|' + state.year + '|' + mo, name: 'getDashboardData', args: [state.year, mo] };
   }
   if (view === 'daily') {
@@ -1348,7 +1443,7 @@ async function loadView({ silent = false, force = false } = {}) {
     if (Date.now() - hit.t < FRESH_MS) return;
   }
   if (!silent) setBusy(1);
-  const dashEl = !silent && view === 'dashboard' ? $('#view .dash') : null;
+  const dashEl = !silent && view === 'dashboard' ? $('#view .kdash') : null;
   if (dashEl) dashEl.classList.add('loading');
   try {
     let data;
@@ -1941,127 +2036,175 @@ function focusCharts() {
   });
 }
 
+/** ไปสมุดคุมคำร้องพร้อมตัวกรองที่ต้องการ */
+function kGoBook(o) {
+  o = o || {};
+  state.by = state.year || 'all'; state.bm = o.bm || ''; state.bd = ''; state.bq = '';
+  state.bt = o.bt || []; state.br = o.br || []; state.bx = []; state.bxName = '';
+  state.bs = o.bs || ''; state.page = 0;
+  location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
+}
+function kAction(v) {
+  const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), p = i < 0 ? '' : v.slice(i + 1);
+  if (a === 'add') openForm(null);
+  else if (a === 'urgent') kGoBook({ bs: '__open' });
+  else if (a === 'reason') { const r = (state.kReasons || [])[+p]; if (r) kGoBook({ bs: '__open', br: [r] }); }
+  else if (a === 'type') { const t = (state.kTypes || [])[+p]; if (t) kGoBook({ bt: [t] }); }
+  else if (a === 'month') kGoBook({ bm: p });
+}
+
+/** กราฟแท่งซ้อนรายเดือน: ตรวจแล้ว (ล่าง) + รอผลตรวจ (บน) · cols = [{k,label,t,d,o,has,title}] */
+function kStackSvg(cols) {
+  const n = Math.max(cols.length, 1), W = 760, H = 300, L = 8, R = 8, T = 26, B = 30, bw = (W - L - R) / n, ph = H - T - B, base = H - B;
+  const mx = Math.max(5, ...cols.map(c => c.t));
+  const w = Math.min(bw * .5, 38);
+  const topRound = (x, y, ww, h, r) => { r = Math.min(r, h, ww / 2); return 'M' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + ww - r) + 'Q' + (x + ww) + ' ' + y + ' ' + (x + ww) + ' ' + (y + r) + 'V' + (y + h) + 'H' + x + 'Z'; };
+  let g = '<line class="kbase" x1="' + L + '" x2="' + (W - R) + '" y1="' + base + '" y2="' + base + '"/>';
+  cols.forEach((c, i) => {
+    const x = L + i * bw, cx = x + bw / 2, bx = cx - w / 2;
+    g += '<g' + (c.has ? ' class="kcol" data-kgo="month:' + esc(c.k) + '"' : '') + '><title>' + esc(c.title) + '</title><rect class="hit" x="' + x + '" y="' + T + '" width="' + bw + '" height="' + (ph + 4) + '"/>';
+    if (c.t) {
+      const ht = c.t / mx * ph, ho = c.o / mx * ph, hd = ht - ho;
+      if (c.o && c.d) {
+        g += '<path class="kb-o" d="' + topRound(bx, base - ht, w, ho, 4) + '"/><rect class="kb-d" x="' + bx + '" y="' + (base - hd) + '" width="' + w + '" height="' + hd + '"/>';
+      } else {
+        g += '<path class="' + (c.o ? 'kb-o' : 'kb-d') + '" d="' + topRound(bx, base - ht, w, ht, 4) + '"/>';
+      }
+      g += '<text class="vn" x="' + cx + '" y="' + (base - ht - 6) + '" text-anchor="middle">' + c.t + '</text>';
+    }
+    g += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle">' + esc(c.label) + '</text></g>';
+  });
+  return '<svg class="kchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="คำร้องรายเดือน แยกตรวจแล้วกับรอผลตรวจ">' + g + '</svg>';
+}
+
+/** โดนัทอายุงานค้าง: items = [{name,v,c,red?}] */
+function kDonut(items, num) {
+  const sum = items.reduce((a, x) => a + x.v, 0);
+  const R0 = 66, C = 2 * Math.PI * R0, gap = items.filter(x => x.v > 0).length > 1 ? 2 : 0;
+  let acc = 0, arcs = '';
+  items.forEach(it => {
+    if (!it.v) return;
+    const len = it.v / sum * C;
+    arcs += '<circle cx="90" cy="90" r="' + R0 + '" fill="none" style="stroke:' + it.c + '" stroke-width="22" stroke-dasharray="' + Math.max(len - gap, .5).toFixed(2) + ' ' + C.toFixed(2)
+      + '" stroke-dashoffset="' + (-acc).toFixed(2) + '"><title>' + esc(it.name) + ' · ' + it.v + '</title></circle>';
+    acc += len;
+  });
+  if (!sum) arcs = '<circle cx="90" cy="90" r="' + R0 + '" fill="none" style="stroke:var(--surface2)" stroke-width="22"/>';
+  const svg = '<svg viewBox="0 0 180 180" role="img" aria-label="อายุงานค้าง"><g transform="rotate(-90 90 90)">' + arcs + '</g>'
+    + '<text class="num" x="90" y="92" text-anchor="middle">' + num.toLocaleString('th-TH') + '</text><text class="cap" x="90" y="110" text-anchor="middle">รายการค้าง</text></svg>';
+  const lg = items.map(it => '<div class="' + (it.red ? 'red' : '') + '"><i style="background:' + it.c + '"></i><span>' + esc(it.name) + '</span><b>' + it.v.toLocaleString('th-TH') + '</b></div>').join('');
+  return '<div class="kdn">' + svg + '<div class="klg">' + lg + '</div></div>';
+}
+
 function renderDashboard() {
   const s = state.summary;
   if (!s) return;
   state.frame = 'dashboard';
-  /* โหลดซ้ำช่วงเดิม (รีเฟรชอัตโนมัติ) ให้คงตำแหน่งที่ผู้ใช้เลื่อนไว้ */
   const year = state.summaryYear != null ? state.summaryYear : state.year;
-  const viewKey = year + '|' + (s.all ? 'all' : s.month);
-  const oldDash = $('#view .dash');
-  const keep = oldDash && oldDash.dataset.key === viewKey ? $$('.dash .scroll').map(e => e.scrollLeft) : null;
-  const m = s.month, months = s.months || [], types = s.types || {};
-  const allMode = !!s.all;                       // true = ดูทั้งปี/ทุกปี ไม่ใช่เดือนเดียว
-  const scopeTxt = year ? 'ปี ' + (+year + 543) : 'ทุกปี';
-  const mLbl = allMode ? scopeTxt : fmtM(m);
-  const sumOf = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
-  const shortM = k => pkey(k + '-01').toLocaleDateString('th-TH', { month: 'short' });
+  const viewKey = 'K|' + year;
+  const old = $('#view .kdash');
+  const keep = old && old.dataset.key === viewKey ? $$('.kdash .scroll').map(e => e.scrollLeft) : null;
   const N = v => (v || 0).toLocaleString('th-TH');
+  const pctOf = (v, t) => (t ? Math.round(v / t * 100) : 0);
+  const months = s.months || [], types = s.types || {};
+  const scope = year ? 'ปี ' + (+year + 543) : 'ทุกปี';
+  const shortM = k => pkey(k + '-01').toLocaleDateString('th-TH', { month: 'short' });
 
-  /* คอลัมน์ของกราฟเส้น: เลือกปี = 12 เดือนของปีนั้น / ทุกปี = 12 เดือนล่าสุดที่มีข้อมูล */
+  /* ---- ตัวเลขสรุป ---- */
+  const total = s.total || 0, open = s.open || 0, done = Math.max(0, total - open), fail = s.fail || 0;
+  const pass = s.passMonth != null ? s.passMonth : Math.max(0, done - fail);
+  const a = s.aging || { d7: 0, d15: 0, d30: 0, over: 0 };
+
+  /* ---- แถบเตือนงานค้างเกิน 30 วัน ---- */
+  const alertHtml = a.over > 0
+    ? '<div class="kalert" role="status"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'
+      + '<div class="tx"><b>มี ' + N(a.over) + ' คำร้องค้างเกิน 30 วัน</b>' + (s.oldestOpenDays ? ' · รายการเก่าที่สุดค้างมาแล้ว ' + N(s.oldestOpenDays) + ' วัน' : '') + '</div>'
+      + '<button type="button" data-kgo="urgent">ดูรายการด่วน</button></div>'
+    : '';
+
+  /* ---- KPI ---- */
+  const ico = p => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  const kpis = '<div class="kkpis">'
+    + '<div class="kkc" style="--kc:var(--c1)"><div class="ic">' + ico('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>') + '</div><div class="l">คำร้องทั้งหมด</div><div class="v">' + N(total) + '</div><div class="s">รับวันนี้ ' + N(s.today) + ' · เมื่อวาน ' + N(s.yesterday) + '</div></div>'
+    + '<div class="kkc" style="--kc:var(--ok)"><div class="ic">' + ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>') + '</div><div class="l">ตรวจแล้ว</div><div class="v">' + N(done) + '</div><div class="pb"><i style="width:' + pctOf(done, total) + '%"></i></div><div class="s">' + pctOf(done, total) + '% ของทั้งหมด</div></div>'
+    + '<div class="kkc" style="--kc:var(--wait)"><div class="ic">' + ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>') + '</div><div class="l">รอผลตรวจ</div><div class="v wait">' + N(open) + '</div><div class="s">' + pctOf(open, total) + '% ของทั้งหมด</div></div>'
+    + '<div class="kkc" style="--kc:var(--no)"><div class="ic">' + ico('<path d="M6 6l12 12M18 6L6 18"/>') + '</div><div class="l">ไม่ผ่าน</div><div class="v">' + N(fail) + '</div><div class="s">ผ่าน ' + N(pass) + ' รายการ</div></div>'
+    + '</div>';
+
+  /* ---- กราฟรายเดือน: เลือกปี = 12 เดือนของปีนั้น / ทุกปี = 12 เดือนล่าสุดที่มีข้อมูล ---- */
   const msMap = {};
   (s.monthSummary || []).forEach(x => { msMap[x.key] = x; });
   const keys = year ? Array.from({ length: 12 }, (_, i) => year + '-' + pad(i + 1)) : months.slice(-12);
   const cols = keys.map(k => {
-    const x = msMap[k], t = x ? x.total : 0, d = x ? x.total - x.open : 0;
-    return { k, label: shortM(k) + (year ? '' : ' ' + String((+k.slice(0, 4) + 543) % 100).padStart(2, '0')), t, d, has: !!x,
-      title: fmtM(k) + ' · ทั้งหมด ' + t + ' · ตรวจแล้ว ' + d };
+    const x = msMap[k], t = x ? x.total : 0, o = x ? x.open : 0, d = t - o;
+    return { k, t, o, d, has: !!x, label: shortM(k) + (year ? '' : ' ' + String((+k.slice(0, 4) + 543) % 100).padStart(2, '0')),
+      title: fmtM(k) + ' · ทั้งหมด ' + t + ' · ตรวจแล้ว ' + d + ' · รอผลตรวจ ' + o };
   });
-  const have = cols.filter(c => c.has);
+  const curK = TODAY.slice(0, 7);
+  const chartSub = cols.some(c => c.k === curK && c.has) ? shortM(curK) + ' มีข้อมูลถึงวันที่ ' + (+TODAY.slice(8, 10)) : (year ? scope : '12 เดือนล่าสุด');
+  const chartCard = '<section class="kcard"><div class="kch"><div><h3>คำร้องรายเดือน</h3><p>' + esc(chartSub) + ' · กดแท่งเพื่อดูรายการของเดือนนั้น</p></div><span class="sp"></span>'
+    + '<div class="klegend"><span><i style="background:var(--kd)"></i>ตรวจแล้ว</span><span><i style="background:var(--ko)"></i>รอผลตรวจ</span></div></div>'
+    + '<div class="scroll">' + kStackSvg(cols) + '</div></section>';
 
-  const daysInMonth = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate();
-  const daily = Array.from({ length: daysInMonth }, (_, i) => {
-    const k = m + '-' + pad(i + 1), c = s.byDay[k] || 0;
-    return { k, label: String(i + 1), c, cur: k === TODAY, title: fmt(k) + ' · ' + c + ' คำร้อง' };
+  /* ---- อายุงานค้าง ---- */
+  const agingCard = '<section class="kcard"><h3>อายุงานค้าง</h3><p>นับจากวันรับคำร้อง</p>'
+    + kDonut([
+      { name: 'ไม่เกิน 7 วัน', v: a.d7, c: 'var(--ka1)' },
+      { name: '8–15 วัน', v: a.d15, c: 'var(--ka2)' },
+      { name: '16–30 วัน', v: a.d30, c: 'var(--ka3)' },
+      { name: 'เกิน 30 วัน', v: a.over, c: 'var(--ka4)', red: true }
+    ], open) + '</section>';
+
+  /* ---- งานค้างเพราะอะไร: นับรายสาเหตุ (1 คำร้องมีได้หลายสาเหตุ) ---- */
+  const rc = {}; let none = 0;
+  Object.entries(s.openReasons || {}).forEach(([k, n]) => {
+    const arr = splitMulti(k);
+    if (!arr.length) { none += n; return; }
+    arr.forEach(x => { rc[x] = (rc[x] || 0) + n; });
   });
+  const rr = Object.entries(rc).map(([name, v]) => ({ name, v }));
+  if (none) rr.push({ name: 'ยังไม่ได้ระบุสาเหตุ', v: none, none: true });
+  rr.sort((x, y) => y.v - x.v);
+  const rTop = rr.slice(0, 5);
+  state.kReasons = rTop.map(x => (x.none ? '__none' : x.name));
+  const rMax = Math.max(1, ...rTop.map(x => x.v));
+  const reasonRows = rTop.length ? rTop.map((x, i) =>
+    '<button type="button" class="krow" data-kgo="reason:' + i + '" title="ดูรายการในสมุดคุมคำร้อง" style="--c:' + (x.none ? 'var(--other)' : 'var(--c3)') + '">'
+    + '<span class="n">' + esc(x.name) + '</span><b>' + N(x.v) + '</b><span class="t"><i style="width:' + (x.v / rMax * 100) + '%"></i></span></button>').join('')
+    : '<div class="empty">ไม่มีงานค้าง</div>';
+  const reasonCard = '<section class="kcard"><h3>งานค้างเพราะอะไร</h3>' + '<div class="klist">' + reasonRows + '</div>'
+    + (rr.length > 5 ? '<p class="kmore">และอีก ' + (rr.length - 5) + ' สาเหตุ · 1 คำร้องมีได้หลายสาเหตุ</p>' : '') + '</section>';
 
-  /* ตัวเลขสรุป */
-  const scope = year ? 'ปี ' + (+year + 543) : 'ทุกปี';
-  const done = Math.max(0, s.total - s.open);
-  const pctOf = v => (s.total ? Math.round(v / s.total * 100) : 0);
-  const arrow = d => (d > 0 ? '↑' : d < 0 ? '↓' : '→');
-  const t1 = '<div class="tr mu">' + N(months.length) + ' เดือนที่มีข้อมูล</div>';
-  /* เทียบเดือนก่อน แสดงที่หัวส่วน "รายละเอียด" ซึ่งเป็นส่วนที่ตัวเลือกเดือนมีผล */
-  let cmp = '';
-  if (!allMode && s.previousMonthTotal) {
-    const p = Math.round((s.monthTotal - s.previousMonthTotal) / s.previousMonthTotal * 100);
-    cmp = ' · ' + arrow(p) + ' ' + (p > 0 ? '+' : '') + p + '% เทียบเดือนก่อน' + (m === TODAY.slice(0, 7) ? ' (เดือนนี้นับถึงวันนี้)' : '');
-  }
-  const dd = s.today - s.yesterday;
-  const t4 = '<div class="tr' + (dd < 0 ? ' dn' : dd === 0 ? ' mu' : '') + '" title="เมื่อวานมี ' + s.yesterday + ' รายการ">' + arrow(dd) + ' ' + (dd === 0 ? 'เท่าเมื่อวาน' : Math.abs(dd) + '<small>เทียบเมื่อวาน</small>') + '</div>';
+  /* ---- ประเภทคำร้อง + เฟสมิเตอร์ ---- */
+  const tAll = Object.entries(types).sort((x, y) => y[1] - x[1]);
+  const tTop = tAll.slice(0, 5);
+  state.kTypes = tTop.map(x => x[0]);
+  const tMax = Math.max(1, ...tTop.map(x => x[1]));
+  const typeBase = Math.max(s.monthTotal || total, 1);
+  let typeRows = tTop.map((x, i) =>
+    '<button type="button" class="krow" data-kgo="type:' + i + '" title="ดูรายการในสมุดคุมคำร้อง" style="--c:var(--c1)"><span class="n">' + esc(x[0]) + '</span><b>' + N(x[1]) + ' <em>· ' + pctOf(x[1], typeBase) + '%</em></b>'
+    + '<span class="t"><i style="width:' + (x[1] / tMax * 100) + '%"></i></span></button>').join('');
+  if (!tTop.length) typeRows = '<div class="empty">ไม่มีข้อมูล</div>';
+  const ph = Object.entries(s.phases || {}).sort((x, y) => y[1] - x[1]);
+  const phSum = ph.reduce((q, x) => q + x[1], 0);
+  const phaseRow = ph.length ? '<div class="kphase"><span>เฟสมิเตอร์</span>' + ph.map(x => '<span>' + esc(x[0]) + ' <b>' + N(x[1]) + '</b> (' + pctOf(x[1], phSum) + '%)</span>').join('') + '</div>' : '';
+  const typeCard = '<section class="kcard"><h3>ประเภทคำร้อง</h3><div class="klist">' + typeRows + '</div>'
+    + (tAll.length > 5 ? '<p class="kmore">และอีก ' + (tAll.length - 5) + ' ประเภท · 1 คำร้องมีได้หลายประเภท</p>' : '') + phaseRow + '</section>';
 
-  const kpis =
-    '<div class="kc"><div class="ic">' + kIc('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>') + '</div><div class="tx"><div class="l">คำร้องทั้งหมด · ' + scope + '</div><div class="v">' + N(s.total) + '</div>' + t1 + '</div>' + sparkSvg(have.map(c => c.t)) + '</div>'
-    + '<div class="kc green"><div class="ic">' + kIc('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>') + '</div><div class="tx"><div class="l">ตรวจแล้ว · ' + scope + '</div><div class="v">' + N(done) + '</div><div class="tr' + (s.fail ? ' dn' : '') + '" title="ตรวจแล้ว ' + pctOf(done) + '% ของทั้งหมด">ไม่ผ่าน ' + N(s.fail || 0) + ' · ' + (done ? Math.round((s.fail || 0) / done * 100) : 0) + '%<small>ของที่ตรวจแล้ว</small></div></div>' + sparkSvg(have.map(c => c.d)) + '</div>'
-    + '<div class="kc orange"><div class="ic">' + kIc('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>') + '</div><div class="tx"><div class="l">รอผลตรวจ · ' + scope + '</div><div class="v">' + N(s.open) + '</div><div class="tr warn">' + pctOf(s.open) + '%<small>ของทั้งหมด</small></div></div>' + sparkSvg(have.map(c => c.t - c.d)) + '</div>'
-    + '<div class="kc red"><div class="ic">' + kIc('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h4"/>') + '</div><div class="tx"><div class="l">คำร้องวันนี้</div><div class="v">' + N(s.today) + '</div>' + t4 + '</div></div>';
+  /* ---- ส่วนหัว ---- */
+  const yrs = (state.years || []).slice().reverse();
+  const pills = yrs.map(y => '<button type="button" data-kyear="' + y + '" class="' + (String(year) === String(y) ? 'on' : '') + '">' + (+y + 543) + '</button>').join('')
+    + '<button type="button" data-kyear="" class="' + (year ? '' : 'on') + '">ทุกปี</button>';
+  const head = '<div class="kh"><div><h2>ภาพรวมคำร้องขอใช้ไฟ</h2><p>' + esc(fmt(TODAY, { day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div><span class="sp"></span>'
+    + '<div class="kyears" role="group" aria-label="เลือกปี">' + pills + '</div>'
+    + '<button type="button" class="btn pri kadd" data-kgo="add">+ เพิ่มคำร้อง</button></div>';
 
-  const yearOpts = '<option value=""' + (year ? '' : ' selected') + '>ทุกปี</option>'
-    + (state.years || []).slice().reverse().map(y => '<option value="' + y + '"' + (y === year ? ' selected' : '') + '>ปี ' + (+y + 543) + '</option>').join('');
-  const monthSet = new Set(months);
-  const allOpt = '<option value="all"' + (allMode ? ' selected' : '') + '>' + (year ? 'ทั้งปี ' + (+year + 543) : 'ทุกเดือน (ทุกปี)') + '</option>';
-  const monthOpts = allOpt + (year
-    ? Array.from({ length: 12 }, (_, i) => { const k = year + '-' + pad(i + 1), has = monthSet.has(k); return '<option value="' + k + '"' + (!allMode && k === m ? ' selected' : '') + (has ? '' : ' disabled') + '>' + fmtM(k) + (has ? '' : ' (ไม่มีข้อมูล)') + '</option>'; }).reverse().join('')
-    : '');   // ทุกปี: ไม่ให้เลือกเดือน
+  $('#view').innerHTML = '<div class="kdash" data-key="' + esc(viewKey) + '">' + head + alertHtml + kpis
+    + '<div class="kmid">' + chartCard + agingCard + '</div>'
+    + '<div class="kbot">' + reasonCard + typeCard + '</div></div>';
 
-  const allTypes = [...new Set([...typeList(), ...Object.keys(types)])].filter(t => types[t] !== undefined);
-  const monthRows = (s.monthSummary || []).filter(x => year ? x.key.startsWith(year) : true);
-  const tbl = monthRows.slice(year ? 0 : -6).reverse().map(x =>
-    '<tr><td>' + fmtM(x.key) + '</td><td class="n"><b>' + x.total + '</b></td>'
-    + allTypes.map(t => '<td class="n">' + (x.types[t] || 0) + '</td>').join('')
-    + '<td class="n">' + x.open + '</td></tr>').join('');
-  const PH_COL = { '1P': 'var(--c1)', '3P': 'var(--c5)' };
-  const mcol = { 'ธรรมดา': 'var(--c2)', 'TOU': 'var(--c3)', 'EV': 'var(--c4)', '1P': 'var(--c1)', '3P': 'var(--c5)' };
-
-  /* ---- รายการสรุปรายเดือน (แบบรายการ เหมือนกล่อง Recent Transaction) ---- */
-  const recent = monthRows.slice(year ? 0 : -6).reverse();
-  const mlist = recent.length ? recent.map(x => {
-    const tp = allTypes.filter(t => x.types[t]).map(t => esc(t) + ' ' + x.types[t]).join(' · ');
-    return '<div class="mrow"><span class="mav">' + esc(shortM(x.key)) + '</span>'
-      + '<div class="mtx"><b>' + esc(fmtM(x.key)) + '</b><small>' + (tp || '—') + '</small></div>'
-      + '<div class="mnm"><b>' + N(x.total) + '</b><small class="' + (x.open ? 'wn' : 'ok') + '">' + (x.open ? 'ค้าง ' + N(x.open) : 'ไม่มีค้าง') + '</small></div></div>';
-  }).join('') : '<div class="empty">ไม่มีข้อมูล</div>';
-
-  const sec = (title, sub, ctl) => '<div class="dsec"><div><h3>' + title + '</h3><p class="ssub">' + sub + '</p></div>' + (ctl ? '<span class="sp"></span><div class="ctl">' + ctl + '</div>' : '') + '</div>';
-  $('#view').innerHTML = '<div class="dash" data-key="' + esc(viewKey) + '">'
-    + ''
-    + '<div class="fbar"><label class="sub" for="selYearW">ปี</label><select id="selYearW">' + yearOpts + '</select>'
-    + '<span class="fnote">' + (year ? 'ปี ใช้กับการ์ดสรุป งานค้าง และกราฟรายเดือน · เลือกเดือนได้ที่ส่วน “รายละเอียด” ด้านล่าง' : 'ทุกปี = แสดงข้อมูลรวมทุกปี · เลือกปีเพื่อดูรายเดือน') + '</span></div>'
-    /* ---- ส่วนที่ 1: ภาพรวมตามปี (ตัวเลือกปีอยู่ตรงหัวส่วนนี้) ---- */
-    + sec('ภาพรวม · ' + scope, N(s.total) + ' คำร้อง' + (!year && months.length > 12 ? ' · เส้นแนวโน้มในการ์ดแสดง 12 เดือนล่าสุด' : ''))
-    + '<div class="kpis">' + kpis + '</div>'
-    + backlogHtml(s, scope)
-    + dcard(ICO_BAR, 'สถิติคำร้องรายเดือน' + (year ? '' : ' · 12 เดือนล่าสุด'),
-        '<div class="lgd"><span><i style="background:var(--c1)"></i>คำร้องทั้งหมด</span><span><i style="background:color-mix(in srgb,var(--c1) 42%,var(--surface))"></i>ตรวจแล้ว</span></div>'
-        + '<div class="scroll">' + lineChartSvg(cols, allMode ? '' : m) + '</div><div class="hint">คลิกที่เดือนบนกราฟเพื่อดูรายละเอียดของเดือนนั้น</div>')
-    /* ---- ส่วนที่ 2: รายละเอียดรายเดือน (ตัวเลือกเดือนอยู่ตรงหัวส่วนนี้) ---- */
-    + '<div id="dDetail"></div>'
-    + sec(allMode ? 'รายละเอียด · ' + scopeTxt + ' (ทั้งหมด)' : 'รายละเอียดเดือน ' + fmtM(m), N(s.monthTotal) + ' คำร้อง' + cmp,
-        year ? '<label class="sub" for="selMonth">เดือน</label><select id="selMonth">' + monthOpts + '</select>' : '')
-    + dcard(ICO_PIE, 'แยกตามประเภทคำร้อง · ' + Object.keys(types).length + ' ประเภท', '<div class="hint">ทุกประเภทของ ' + mLbl + ' · % คิดจากจำนวนคำร้อง (1 คำร้องมีได้หลายประเภท)</div>' + '<div class="tgrid">' + barList(types, () => 'var(--c1)', s.monthTotal) + '</div>')
-    + '<div class="dgrid two">'
-    + dcard(ICO_BAR, 'เฟส', '<div class="hint">' + mLbl + ' · นับเฉพาะงานที่ระบุข้อมูล</div>' + donutGen(Object.entries(s.phases || {}).sort((a, b) => b[1] - a[1]).map(x => ({ name: x[0], v: x[1], c: PH_COL[x[0]] || 'var(--c6)' })), sumOf(s.phases), 'งาน', true, 'สัดส่วนเฟส'))
-    + dcard(ICO_PIE, 'สถานะการตรวจ', '<div class="hint">' + mLbl + ' · ผ่าน / ไม่ผ่าน / รอผลตรวจ' + (s.doneMonth ? ' · ไม่ผ่าน ' + Math.round((s.failMonth || 0) / s.doneMonth * 100) + '% ของที่ตรวจแล้ว' : '') + '</div>'
-        + donutGen([
-          { name: 'ผ่าน', v: s.passMonth || 0, c: 'var(--ok)' },
-          { name: 'ไม่ผ่าน', v: s.failMonth || 0, c: 'var(--no)' },
-          { name: 'ตรวจแล้ว (อื่น ๆ)', v: Math.max(0, (s.doneMonth || 0) - (s.passMonth || 0) - (s.failMonth || 0)), c: 'var(--c4)' },
-          { name: 'รอผลตรวจ', v: Math.max(0, (s.monthTotal || 0) - (s.doneMonth || 0)), c: 'var(--wait)' }
-        ].filter(x => x.v > 0 || x.name === 'รอผลตรวจ'), s.monthTotal, 'คำร้อง', true, 'สัดส่วนสถานะการตรวจ'))
-    + '</div>'
-    /* เลือกทั้งปี: กราฟเส้นด้านบนแสดงยอดรายเดือนอยู่แล้ว จึงไม่วาดกราฟแท่งซ้ำ */
-    + (allMode
-      ? (year ? ''
-        : dcard(ICO_CAL, 'จำนวนคำร้องรายปี', '<div class="hint">คลิกแท่งเพื่อดูรายละเอียดของปีนั้น · รวมทุกปี ' + N(s.total) + ' คำร้อง</div><div class="scroll">' + barsSvg((s.yearSummary || []).map(y => ({ k: y.key, label: String(+y.key + 543), c: y.total, title: 'ปี ' + (+y.key + 543) + ' · ' + y.total + ' คำร้อง' })), 'data-y', 'จำนวนคำร้องรายปี') + '</div>'))
-      : dcard(ICO_CAL, 'จำนวนคำร้องรายวัน · ' + fmtM(m), '<div class="hint">คลิกแท่งเพื่อดูรายการของวันนั้น</div><div class="scroll">' + barsSvg(daily, 'data-day', 'จำนวนคำร้องรายวัน') + '</div>'))
-    + '</div>';
-  if (keep) $$('.dash .scroll').forEach((e, i) => { e.scrollLeft = keep[i] || 0; });
-  else focusCharts();
-  if (state.goDetail) {   // กดเดือนจากกราฟ: ส่วนที่เปลี่ยนอยู่ด้านล่าง เลื่อนไปให้เห็น
-    state.goDetail = false;
-    const d = $('#dDetail');
-    if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }
+  if (keep) $$('.kdash .scroll').forEach((e, i) => { e.scrollLeft = keep[i] || 0; });
+  else $$('.kdash .scroll').forEach(box => { box.scrollLeft = box.scrollWidth; });   // จอแคบ: เลื่อนไปเดือนล่าสุด
 }
 
 /* =====================================================================
@@ -2643,6 +2786,8 @@ document.addEventListener('click', e => {
     location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
     return;
   }
+  if ((el = t.closest('[data-kyear]'))) { state.year = el.dataset.kyear; state.month = ''; state.page = 0; loadView(); return; }
+  if ((el = t.closest('[data-kgo]'))) { kAction(el.dataset.kgo); return; }
   if ((el = t.closest('[data-bm]'))) { state.bm = el.dataset.bm; state.bd = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-month]'))) { state.month = el.dataset.month; if (!state.year) state.year = state.month.slice(0, 4); state.goDetail = true; loadView(); return; }
   if ((el = t.closest('[data-y]'))) { state.year = el.dataset.y; state.month = ''; loadView(); return; }
@@ -2775,6 +2920,7 @@ function route() {
   if (ym) { by = String(+ym[1] - 543); h = 'book'; }   // #book-2569 = สมุดของปี พ.ศ. 2569
   else if (h === 'book') by = 'all';                    // #book = รวมทุกปี
   state.view = ['dashboard', 'daily', 'book'].includes(h) ? h : 'dashboard';
+  document.body.classList.toggle('on-dash', state.view === 'dashboard');
   if (state.view === 'book' && state.by !== by) { state.by = by; state.bm = 'auto'; state.bd = ''; }
   buildFrame();
   loadView();
