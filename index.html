@@ -2197,7 +2197,7 @@ function renderDashboard() {
   const head = '<div class="kh"><div><h2>ภาพรวมคำร้องขอใช้ไฟ</h2><p>' + esc(fmt(TODAY, { day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div><span class="sp"></span>'
     + '<div class="kyears" role="group" aria-label="เลือกปี">' + pills + '</div></div>';
 
-  $('#view').innerHTML = '<div class="kdash" data-key="' + esc(viewKey) + '">' + head + alertHtml + kpis
+  $('#view').innerHTML = '<div class="kdash" data-key="' + esc(viewKey) + '">' + head + kpis
     + '<div class="kmid">' + chartCard + agingCard + '</div>'
     + '<div class="kbot">' + reasonCard + typeCard + '</div></div>';
 
