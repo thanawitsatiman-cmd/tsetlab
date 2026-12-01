@@ -1087,6 +1087,7 @@ button.bkr:hover { background: var(--surface2); }
   .kdash .kcard { padding: 16px; }
   .kdash .kyears button { padding: 7px 12px; }
 }
+body.on-dash #btnAdd { display: none; }
 </style>
 </head>
 
@@ -2918,6 +2919,7 @@ function route() {
   if (ym) { by = String(+ym[1] - 543); h = 'book'; }   // #book-2569 = สมุดของปี พ.ศ. 2569
   else if (h === 'book') by = 'all';                    // #book = รวมทุกปี
   state.view = ['dashboard', 'daily', 'book'].includes(h) ? h : 'dashboard';
+  document.body.classList.toggle('on-dash', state.view === 'dashboard');
   if (state.view === 'book' && state.by !== by) { state.by = by; state.bm = 'auto'; state.bd = ''; }
   buildFrame();
   loadView();
