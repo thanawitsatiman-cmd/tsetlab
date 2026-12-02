@@ -2039,10 +2039,11 @@ function focusCharts() {
 /** ไปสมุดคุมคำร้องพร้อมตัวกรองที่ต้องการ */
 function kGoBook(o) {
   o = o || {};
-  state.by = state.year || 'all'; state.bm = o.bm || ''; state.bd = ''; state.bq = '';
+  const y = o.bm ? o.bm.slice(0, 4) : state.year;   // กดแท่งเดือนในมุมมอง "ทุกปี" ให้เปิดสมุดของปีนั้น
+  state.by = y || 'all'; state.bm = o.bm || ''; state.bd = ''; state.bq = '';
   state.bt = o.bt || []; state.br = o.br || []; state.bx = []; state.bxName = '';
   state.bs = o.bs || ''; state.page = 0;
-  location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
+  location.hash = y ? 'book-' + (+y + 543) : 'book';
 }
 function kAction(v) {
   const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), p = i < 0 ? '' : v.slice(i + 1);
