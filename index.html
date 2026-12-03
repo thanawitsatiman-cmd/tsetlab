@@ -1061,8 +1061,10 @@ button.bkr:hover { background: var(--surface2); }
 .kdash .klg .red { color: var(--bad); font-weight: 600; }
 
 .kdash .klist { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.kdash .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; width: 100%; text-align: left; padding: 4px 6px; margin: 0 -6px;
+.kdash .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; width: calc(100% + 12px); text-align: left; padding: 4px 6px; margin: 0 -6px;
   border: 0; border-radius: 8px; background: none; cursor: pointer; font-size: 13.5px; }
+.kdash .klist.open { max-height: 380px; overflow-y: auto; margin-left: -6px; margin-right: -6px; padding: 0 6px; }
+.kdash .klist.open .krow { flex-shrink: 0; }
 .kdash .krow:hover { background: var(--surface2); }
 .kdash .krow .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kdash .krow b { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -2185,7 +2187,7 @@ function renderDashboard() {
     '<button type="button" class="krow" data-kgo="reason:' + i + '" title="ดูรายการในสมุดคุมคำร้อง" style="--c:' + (x.none ? 'var(--other)' : 'var(--c3)') + '">'
     + '<span class="n">' + esc(x.name) + '</span><b>' + N(x.v) + '</b><span class="t"><i style="width:' + (x.v / rMax * 100) + '%"></i></span></button>').join('')
     : '<div class="empty">ไม่มีงานค้าง</div>';
-  const reasonCard = '<section class="kcard"><h3>งานค้างเพราะอะไร</h3>' + '<div class="klist">' + reasonRows + '</div>'
+  const reasonCard = '<section class="kcard"><h3>งานค้างเพราะอะไร</h3>' + '<div class="klist' + (kOpen.reason ? ' open' : '') + '">' + reasonRows + '</div>'
     + (rr.length > 5 ? moreBtn('reason', rr.length - 5, 'สาเหตุ') + '<p class="kmore">1 คำร้องมีได้หลายสาเหตุ</p>' : '') + '</section>';
 
   /* ---- ประเภทคำร้อง + เฟสมิเตอร์ ---- */
@@ -2202,8 +2204,8 @@ function renderDashboard() {
   const phSum = ph.reduce((q, x) => q + x[1], 0);
   const noPhase = Math.max(0, (s.monthTotal || 0) - phSum);
   const phaseRow = ph.length ? '<div class="kphase"><span>เฟสมิเตอร์</span>' + ph.map(x => '<span>' + esc(x[0]) + ' <b>' + N(x[1]) + '</b> (' + pctOf(x[1], phSum) + '%)</span>').join('') + (noPhase ? '<span>ไม่ระบุ <b>' + N(noPhase) + '</b></span>' : '') + '</div>' : '';
-  const typeCard = '<section class="kcard"><h3>ประเภทคำร้อง</h3><div class="klist">' + typeRows + '</div>'
-    + (tAll.length > 5 ? moreBtn('type', tAll.length - 5, 'ประเภท') + '<p class="kmore">1 คำร้องมีได้หลายประเภท</p>' : '') + phaseRow + '</section>';
+  const typeCard = '<section class="kcard"><h3>ประเภทคำร้อง</h3><div class="klist' + (kOpen.type ? ' open' : '') + '">' + typeRows + '</div>'
+    + (tAll.length > 5 ? moreBtn('type', tAll.length - 5, 'ประเภท') + '' : '') + (tTop.length ? '<p class="kmore">% คิดจากคำร้องทั้งหมด ' + N(typeBase) + ' คำร้อง · 1 คำร้องมีได้หลายประเภท</p>' : '') + phaseRow + '</section>';
 
   /* ---- ส่วนหัว ---- */
   const yrs = (state.years || []).slice().reverse();
@@ -2212,10 +2214,12 @@ function renderDashboard() {
   const head = '<div class="kh"><div><h2>ภาพรวมคำร้องขอใช้ไฟ</h2><p>' + esc(fmt(TODAY, { day: 'numeric', month: 'long', year: 'numeric' })) + '</p></div><span class="sp"></span>'
     + '<div class="kyears" role="group" aria-label="เลือกปี">' + pills + '</div></div>';
 
+  const keepTop = old && old.dataset.key === viewKey ? $$('.kdash .klist').map(e => e.scrollTop) : null;   // จำตำแหน่งเลื่อนในการ์ดตอนวาดใหม่
   $('#view').innerHTML = '<div class="kdash" data-key="' + esc(viewKey) + '">' + head + kpis
     + '<div class="kmid">' + chartCard + agingCard + '</div>'
     + '<div class="kbot">' + reasonCard + typeCard + '</div></div>';
 
+  if (keepTop) $$('.kdash .klist').forEach((e, i) => { e.scrollTop = keepTop[i] || 0; });
   if (keep) $$('.kdash .scroll').forEach((e, i) => { e.scrollLeft = keep[i] || 0; });
   else $$('.kdash .scroll').forEach(box => { box.scrollLeft = box.scrollWidth; });   // จอแคบ: เลื่อนไปเดือนล่าสุด
 }
