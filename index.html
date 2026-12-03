@@ -1069,6 +1069,8 @@ button.bkr:hover { background: var(--surface2); }
 .kdash .krow b em { font-style: normal; font-weight: 400; color: var(--muted); }
 .kdash .krow .t { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; }
 .kdash .krow .t i { display: block; height: 100%; border-radius: 99px; background: var(--c); }
+.kdash .kbtn { margin-top: 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--ink); cursor: pointer; font-size: 13px; }
+.kdash .kbtn:hover { background: var(--surface2); }
 .kdash .kmore { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .kdash .kphase { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .kdash .kphase b { color: var(--ink); }
@@ -2052,6 +2054,13 @@ function kAction(v) {
   else if (a === 'reason') { const r = (state.kReasons || [])[+p]; if (r) kGoBook({ bs: '__open', br: [r] }); }
   else if (a === 'type') { const t = (state.kTypes || [])[+p]; if (t) kGoBook({ bt: [t] }); }
   else if (a === 'month') kGoBook({ bm: p });
+  else if (a === 'more') {   // กาง/ย่อรายการในการ์ด
+    state.kOpen = state.kOpen || {};
+    state.kOpen[p] = !state.kOpen[p];
+    renderDashboard();
+    const btn = $('#view [data-kgo="more:' + p + '"]');
+    if (btn) { btn.focus({ preventScroll: true }); if (!state.kOpen[p]) btn.scrollIntoView({ block: 'nearest' }); }
+  }
 }
 
 /** กราฟแท่งซ้อนรายเดือน: ตรวจแล้ว (ล่าง) + รอผลตรวจ (บน) · cols = [{k,label,t,d,o,has,title}] */
@@ -2166,7 +2175,10 @@ function renderDashboard() {
   const rr = Object.entries(rc).map(([name, v]) => ({ name, v }));
   if (none) rr.push({ name: 'ยังไม่ได้ระบุสาเหตุ', v: none, none: true });
   rr.sort((x, y) => y.v - x.v);
-  const rTop = rr.slice(0, 5);
+  const kOpen = state.kOpen || {};
+  const moreBtn = (key, n, unit) => '<button type="button" class="kbtn" data-kgo="more:' + key + '" aria-expanded="' + !!kOpen[key] + '">'
+    + (kOpen[key] ? 'ย่อรายการ' : 'ดูทั้งหมด (อีก ' + n + ' ' + unit + ')') + '</button>';
+  const rTop = kOpen.reason ? rr : rr.slice(0, 5);
   state.kReasons = rTop.map(x => (x.none ? '__none' : x.name));
   const rMax = Math.max(1, ...rTop.map(x => x.v));
   const reasonRows = rTop.length ? rTop.map((x, i) =>
@@ -2174,11 +2186,11 @@ function renderDashboard() {
     + '<span class="n">' + esc(x.name) + '</span><b>' + N(x.v) + '</b><span class="t"><i style="width:' + (x.v / rMax * 100) + '%"></i></span></button>').join('')
     : '<div class="empty">ไม่มีงานค้าง</div>';
   const reasonCard = '<section class="kcard"><h3>งานค้างเพราะอะไร</h3>' + '<div class="klist">' + reasonRows + '</div>'
-    + (rr.length > 5 ? '<p class="kmore">และอีก ' + (rr.length - 5) + ' สาเหตุ · 1 คำร้องมีได้หลายสาเหตุ</p>' : '') + '</section>';
+    + (rr.length > 5 ? moreBtn('reason', rr.length - 5, 'สาเหตุ') + '<p class="kmore">1 คำร้องมีได้หลายสาเหตุ</p>' : '') + '</section>';
 
   /* ---- ประเภทคำร้อง + เฟสมิเตอร์ ---- */
   const tAll = Object.entries(types).sort((x, y) => y[1] - x[1]);
-  const tTop = tAll.slice(0, 5);
+  const tTop = kOpen.type ? tAll : tAll.slice(0, 5);
   state.kTypes = tTop.map(x => x[0]);
   const tMax = Math.max(1, ...tTop.map(x => x[1]));
   const typeBase = Math.max(s.monthTotal || total, 1);
@@ -2188,9 +2200,10 @@ function renderDashboard() {
   if (!tTop.length) typeRows = '<div class="empty">ไม่มีข้อมูล</div>';
   const ph = Object.entries(s.phases || {}).sort((x, y) => y[1] - x[1]);
   const phSum = ph.reduce((q, x) => q + x[1], 0);
-  const phaseRow = ph.length ? '<div class="kphase"><span>เฟสมิเตอร์</span>' + ph.map(x => '<span>' + esc(x[0]) + ' <b>' + N(x[1]) + '</b> (' + pctOf(x[1], phSum) + '%)</span>').join('') + '</div>' : '';
+  const noPhase = Math.max(0, (s.monthTotal || 0) - phSum);
+  const phaseRow = ph.length ? '<div class="kphase"><span>เฟสมิเตอร์</span>' + ph.map(x => '<span>' + esc(x[0]) + ' <b>' + N(x[1]) + '</b> (' + pctOf(x[1], phSum) + '%)</span>').join('') + (noPhase ? '<span>ไม่ระบุ <b>' + N(noPhase) + '</b></span>' : '') + '</div>' : '';
   const typeCard = '<section class="kcard"><h3>ประเภทคำร้อง</h3><div class="klist">' + typeRows + '</div>'
-    + (tAll.length > 5 ? '<p class="kmore">และอีก ' + (tAll.length - 5) + ' ประเภท · 1 คำร้องมีได้หลายประเภท</p>' : '') + phaseRow + '</section>';
+    + (tAll.length > 5 ? moreBtn('type', tAll.length - 5, 'ประเภท') + '<p class="kmore">1 คำร้องมีได้หลายประเภท</p>' : '') + phaseRow + '</section>';
 
   /* ---- ส่วนหัว ---- */
   const yrs = (state.years || []).slice().reverse();
