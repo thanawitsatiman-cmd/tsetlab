@@ -1026,6 +1026,7 @@ let session = '', sessLost = false, loginP = null;
 try { session = localStorage.getItem(SESS_KEY) || ''; } catch (e) { /* ใช้ไม่ได้ ก็ล็อกอินทุกครั้งตามเดิม */ }
 function saveSession(v) {
   session = v || '';
+  try { localStorage.removeItem('dashSnap'); } catch (e) { /* ไม่เป็นไร */ }
   try { if (session) localStorage.setItem(SESS_KEY, session); else localStorage.removeItem(SESS_KEY); } catch (e) { /* ไม่เป็นไร */ }
 }
 
@@ -1162,17 +1163,69 @@ const sigs = new Map();     // view -> ข้อความย่อของ�
 let seq = 0;                // ลำดับการโหลด ใช้ทิ้งผลที่มาช้ากว่าคำขอใหม่
 let lastLoad = 0;
 
-function requestFor(view) {
+/* ล้างข้อมูลที่จำไว้เมื่อไร ให้ผลที่กำลังโหลดรอไว้ (ซึ่งอาจเก่าแล้ว) ถูกทิ้งด้วย */
+let memoGen = 0;
+memo.clear = function () { memoGen++; Map.prototype.clear.call(this); };
+
+/** เก็บผลไว้ใช้ตอนเปิดหน้านั้น · สมุดคุมที่ขอแบบ "เดือนอัตโนมัติ" เก็บใต้เดือนจริงด้วย กดกลับมาจะเจอ */
+function remember(view, req, data, s) {
+  const hit = { t: Date.now(), data };
+  memo.set(req.key, hit);
+  if (view === 'book' && s.bm === 'auto') memo.set(requestFor('book', { ...s, bm: data.month }).key, hit);
+}
+
+/* จำตัวเลขภาพรวมไว้ในเครื่อง เปิดครั้งถัดไปแสดงทันทีแล้วค่อยอัปเดต
+   เก็บเฉพาะยอดรวม ไม่มีชื่อ ที่อยู่ หรือเบอร์โทรลูกค้า · ถูกลบเมื่อออกจากระบบหรือเซสชันเปลี่ยน */
+const SNAP_KEY = 'dashSnap';
+function saveSnap(key, data) {
+  try { localStorage.setItem(SNAP_KEY, JSON.stringify({ day: TODAY, key, data, me: state.me })); } catch (e) { /* ไม่เป็นไร */ }
+}
+function readSnap() {
+  try {
+    const v = JSON.parse(localStorage.getItem(SNAP_KEY));
+    return v && v.me && v.data && v.day === TODAY && v.key === requestFor('dashboard').key ? v : null;
+  } catch (e) { return null; }
+}
+function dropSnap() {
+  try { localStorage.removeItem(SNAP_KEY); } catch (e) { /* ไม่เป็นไร */ }
+}
+
+/** หลังหน้าแรกแสดงแล้ว โหลดคำร้องวันนี้และสมุดคุมปีปัจจุบันรอไว้เบื้องหลัง (ครั้งเดียวต่อการเปิดเว็บ) */
+let prefetched = false;
+async function prefetchPages() {
+  if (prefetched) return;
+  prefetched = true;
+  const thisYear = TODAY.slice(0, 4), years = state.years || [];
+  const by = years.includes(thisYear) ? thisYear : years[years.length - 1];
+  const jobs = [['daily', { ...state, day: TODAY, dq: '', page: 0 }]];
+  if (by) jobs.push(['book', { ...state, by, bm: 'auto', bd: '', page: 0 }]);
+  todayBusy = true;   // ผลของหน้ารายวันให้ตัวเลขข้างเมนูอยู่แล้ว ไม่ต้องถามซ้ำ
+  for (const [view, s] of jobs) {
+    const req = requestFor(view, s), gen = memoGen;
+    try {
+      if (state.view !== view && !memo.has(req.key)) {
+        const data = await gas(req.name, ...req.args);
+        if (gen === memoGen) {
+          remember(view, req, data, s);
+          if (view === 'daily') setTodayCount(data.total);
+        }
+      }
+    } catch (e) { /* เงียบไว้ เปิดหน้านั้นเมื่อไรค่อยโหลดตามปกติ */ }
+    if (view === 'daily') todayBusy = false;
+  }
+}
+
+function requestFor(view, s = state) {
   if (view === 'dashboard') {
     const mo = 'all';   // แบบ K: ภาพรวมทั้งปี/ทุกปีเสมอ ไม่เลือกเดือน
-    return { key: 'd|' + state.year + '|' + mo, name: 'getDashboardData', args: [state.year, mo] };
+    return { key: 'd|' + s.year + '|' + mo, name: 'getDashboardData', args: [s.year, mo] };
   }
   if (view === 'daily') {
-    const p = { date: state.day, page: state.page, pageSize: DAILY_PAGE_SIZE, q: state.dq.trim() };
+    const p = { date: s.day, page: s.page, pageSize: DAILY_PAGE_SIZE, q: s.dq.trim() };
     return { key: 'y|' + JSON.stringify(p), name: 'getRequestsPage', args: [p] };
   }
   if (view === 'book') {
-    const b = { year: state.by, month: state.bm, date: state.bd, page: state.page, pageSize: BOOK_VISIBLE_ROWS, type: state.bt, reason: state.br, reasonNot: state.bx, status: state.bs, q: state.bq.trim() };
+    const b = { year: s.by, month: s.bm, date: s.bd, page: s.page, pageSize: BOOK_VISIBLE_ROWS, type: s.bt, reason: s.br, reasonNot: s.bx, status: s.bs, q: s.bq.trim() };
     return { key: 'b|' + JSON.stringify(b), name: 'getBookData', args: [b] };
   }
 }
@@ -1197,12 +1250,14 @@ async function loadView({ silent = false, force = false } = {}) {
     let data;
     try { data = await gas(req.name, ...req.args); }
     catch (e) { await sleep(500); data = await gas(req.name, ...req.args); }   // ลองซ้ำ 1 ครั้ง
-    memo.set(req.key, { t: Date.now(), data });
+    remember(view, req, data, state);
+    if (view === 'dashboard') saveSnap(req.key, data);
     lastLoad = Date.now();
-    if (!(view === 'daily' && state.day === TODAY && !state.dq.trim())) refreshToday(force);
+    if (prefetched && !(view === 'daily' && state.day === TODAY && !state.dq.trim())) refreshToday(force);
     if (my !== seq || state.view !== view) return;
     setNotice('');
     showData(view, data, req);
+    prefetchPages();   // หลัง showData: ต้องรู้ก่อนว่ามีข้อมูลปีไหน
   } catch (e) {
     if (my !== seq || state.view !== view) return;
     setNotice(errMsg(e), true);
@@ -1288,8 +1343,9 @@ async function loadOptions() {
     state.typeOpts = (o && o.types) || [];
     state.reasonOpts = (o && o.reasons) || [];
     if (started) {
+      const shown = sigs.has(state.view);
       sigs.clear();
-      if (state.view === 'dashboard') renderDashboard(); else { renderList(); renderBookFilters(); }
+      if (state.view === 'dashboard') renderDashboard(); else { if (shown) renderList(); renderBookFilters(); }
     }
   } catch (e) { console.error('getOptions', e); }
 }
@@ -2530,26 +2586,45 @@ async function checkAccess() {
   }
   $('#gWrap').hidden = true;
   $('#gateMsg').textContent = 'กำลังตรวจสอบสิทธิ์ผู้ใช้…';
+  // เคยเปิดวันนี้แล้ว: แสดงภาพรวมที่จำไว้ทันที ระหว่างนั้นเซิร์ฟเวอร์ยังตรวจสิทธิ์ตามปกติ
+  const snap = !started && readSnap();
+  if (snap) {
+    applyMe(snap.me);
+    memo.set(snap.key, { t: 0, data: snap.data });   // t: 0 = แสดงได้ แต่ต้องโหลดใหม่
+    authed = true;
+    showGate();
+    started = true;
+    route();
+  }
   try {
     const me = await gas('getMe');
-    state.me = me;
-    state.canWrite = !!me.canWrite;
-    state.canDelete = !!me.canDelete;
-    ['s'].forEach(k => {
-      $('#' + k + 'Name').textContent = me.email || me.name;
-      $('#' + k + 'Role').textContent = ROLE_TH[me.role] || me.role;
-      $('#' + k + 'Av').hidden = true;
-      $('#' + k + 'Who').hidden = false;
-    });
-    await loadOptions();
+    applyMe(me);
+    loadOptions();   // ไม่ต้องรอ: โหลดไปพร้อมข้อมูลของหน้า
+    const resume = started && !authed;   // เคยแสดงหน้าไปแล้วแต่ถูกพากลับไปหน้าเข้าสู่ระบบ
     authed = true;
     sessLost = false;
     showGate();
     if (!started) { started = true; route(); }
+    else if (resume) loadView({ force: true });
   } catch (e) {
-    if (e && e.message === NEED_LOGIN) { idToken = ''; renderLoginButton(); return; }
+    if (e && e.message === NEED_LOGIN) {
+      authed = false; sessLost = false; $('#sessBar').hidden = true;
+      showGate();
+      idToken = ''; renderLoginButton(); return;
+    }
+    dropSnap();
     showDenied(errMsg(e));
   }
+}
+
+function applyMe(me) {
+  state.me = me;
+  state.canWrite = !!me.canWrite;
+  state.canDelete = !!me.canDelete;
+  $('#sName').textContent = me.email || me.name;
+  $('#sRole').textContent = ROLE_TH[me.role] || me.role;
+  $('#sAv').hidden = true;
+  $('#sWho').hidden = false;
 }
 $('#btnRetry').addEventListener('click', checkAccess);
 $('#btnNav').addEventListener('click', () => {
