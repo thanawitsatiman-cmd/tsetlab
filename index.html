@@ -203,13 +203,6 @@ main {
 .ctl.mb { margin-bottom: 12px; }
 .sub { color: var(--muted); font-size: 13px; }
 
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
-.kpi .l { color: var(--muted); font-size: 12.5px; }
-.kpi .v { font-size: 30px; font-weight: 700; line-height: 1.15; margin-top: 2px; }
-.kpi .d { font-size: 12.5px; color: var(--muted); }
-.kpi.open .v { color: var(--warn); }
-
 .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
 .panel.mb { margin-bottom: 12px; }
@@ -218,24 +211,6 @@ main {
 .scroll { overflow-x: auto; }
 .empty { padding: 36px 16px; text-align: center; color: var(--muted); }
 
-/* กราฟแท่ง */
-.chart { min-width: 640px; display: block; width: 100%; height: auto; }
-.chart text { font-family: var(--font); fill: var(--muted); font-size: 11px; }
-.chart .gl { stroke: var(--line); stroke-width: 1; }
-.chart .b { fill: var(--c1); }
-.chart .b.td { fill: var(--c3); }
-.chart .cn { fill: var(--ink); font-size: 10px; }
-.chart .hit { fill: transparent; }
-.chart g.colx { cursor: pointer; }
-.chart g.colx:hover .hit { fill: var(--accent-soft); }
-
-/* รายการแท่งแนวนอน */
-.bl { display: grid; grid-template-columns: 104px minmax(0, 1fr) 64px; gap: 10px; align-items: center; padding: 5px 0; }
-.bl-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bl-t { height: 10px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
-.bl-t i { display: block; height: 100%; border-radius: 5px; }
-.bl-v { text-align: right; color: var(--muted); font-size: 13px; }
-.bl-v b { color: var(--ink); font-weight: 600; }
 .sec { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 7px; }
 
@@ -466,7 +441,6 @@ td.why { font-size: 13px; max-width: 270px; min-width: 170px; white-space: norma
    8. หน้าจอเล็ก / ลดการเคลื่อนไหว
    ===================================================================== */
 @media (max-width: 900px) {
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 820px) {
@@ -497,8 +471,6 @@ td.why { font-size: 13px; max-width: 270px; min-width: 170px; white-space: norma
 }
 @media (max-width: 520px) {
   .fg { grid-template-columns: minmax(0, 1fr); }
-  .kpi .v { font-size: 25px; }
-  .bl { grid-template-columns: 84px minmax(0, 1fr) 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -531,10 +503,8 @@ main { padding-top: 26px; }
 .head h2 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
 .head .sub, .sub { font-size: 13.5px; }
 
-.panel, .kpi { border-radius: 14px; border-color: var(--line); box-shadow: var(--shadow); }
+.panel { border-radius: 14px; border-color: var(--line); box-shadow: var(--shadow); }
 .panel { padding: 20px; }
-.kpi { padding: 16px 18px; }
-.kpi .v { font-weight: 600; }
 
 .btn, select, input[type=search], input[type=date] { border-radius: 10px; border-color: var(--line); min-height: 38px; }
 .btn { padding: 8px 14px; }
@@ -560,7 +530,6 @@ tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, var(--surface)
 
 /* สถานะตอนเอาเมาส์ชี้ ให้อ่านออกเสมอ: ปุ่ม/เมนูที่เลือกอยู่ไม่เปลี่ยนสี, กราฟมีแถบจาง ๆ ตามแท่งที่ชี้ */
 nav a[aria-current="page"]:hover { background: var(--accent-soft); color: var(--accent); }
-.chart g.colx:hover .hit { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
 .mtile[aria-pressed="true"]:hover, .ychip[aria-pressed="true"]:hover { background: var(--accent); color: var(--accent-ink); }
 .lnk:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
@@ -719,69 +688,6 @@ nav a[aria-current="page"] .cnt.zero { background: rgba(255, 255, 255, .24); }
 .btn.icon { padding: 0; width: 38px; min-height: 38px; display: grid; place-items: center; }
 main { max-width: 1400px; padding-top: 22px; }
 
-/* ---- ต้อนรับ ---- */
-.welcome { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 18px; }
-.welcome .bld { flex: none; width: 158px; height: auto; }
-.welcome h2 { margin: 0; font-size: 27px; font-weight: 700; color: var(--accent); letter-spacing: -.01em; line-height: 1.25; }
-.welcome .wsub { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
-.welcome .wsub2 { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
-.welcome .ctl { margin-left: auto; }
-
-/* ---- การ์ดตัวเลข ---- */
-.kpis { gap: 16px; margin-bottom: 18px; }
-.kc {
-  --kc: var(--c1); position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 16px; min-width: 0; overflow: hidden;
-  border-radius: 16px; border: 1px solid color-mix(in srgb, var(--kc) 16%, var(--line));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--kc) 13%, var(--surface)), color-mix(in srgb, var(--kc) 4%, var(--surface)));
-  box-shadow: var(--shadow);
-}
-.kc.green { --kc: var(--ok); } .kc.orange { --kc: var(--wait); } .kc.red { --kc: var(--no); }
-.kc .ic { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--kc); color: #fff; display: grid; place-items: center; position: relative; z-index: 1; box-shadow: 0 4px 10px color-mix(in srgb, var(--kc) 35%, transparent); }
-.kc .tx { min-width: 0; position: relative; z-index: 1; }
-.kc .l { font-weight: 600; font-size: 14.5px; color: var(--ink); line-height: 1.35; }
-.kc .v { font-size: 32px; font-weight: 700; line-height: 1.12; color: var(--ink); }
-.kc .tr { font-size: 12.5px; font-weight: 600; color: var(--good); line-height: 1.4; }
-.kc .tr.dn { color: var(--bad); } .kc .tr.warn { color: var(--warn); } .kc .tr.mu { color: var(--muted); }
-.kc .tr { display: flex; flex-direction: column; align-items: flex-start; }
-.kc .tr small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
-.kc .tr.one { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
-.kc .spk { position: absolute; right: 0; bottom: 0; width: 38%; height: 46px; color: var(--kc); opacity: .6; pointer-events: none; }
-
-/* ---- การ์ดกราฟ (หัวม่วง) ---- */
-.dgrid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
-.dgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
-.dcard.mb { margin-bottom: 16px; }
-.dch { display: flex; align-items: center; gap: 10px; padding: 13px 18px; background: linear-gradient(90deg, var(--pea-1), var(--pea-2)); color: #fff; font-weight: 600; font-size: 16px; }
-.dch svg { flex: none; }
-.dch .sp { flex: 1; }
-.dch select { min-height: 34px; padding: 4px 30px 4px 14px; border: 0; border-radius: 10px; background-color: #fff; color: var(--pea-1); font-weight: 600; font-size: 14px; cursor: pointer; }
-.dcb { padding: 14px 18px 18px; }
-.dcb .hint { color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
-.lgd { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-bottom: 2px; }
-.lgd i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-.chart.lchart { min-width: 560px; }
-.chart .ln { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.chart .ln.a { stroke: var(--c1); }
-.chart .ln.b2 { stroke: color-mix(in srgb, var(--c1) 42%, var(--surface)); }
-.chart .dt.a { fill: var(--c1); stroke: var(--surface); stroke-width: 1.6; }
-.chart .dt.b2 { fill: color-mix(in srgb, var(--c1) 42%, var(--surface)); stroke: var(--surface); stroke-width: 1.6; }
-.chart .dt.sel { stroke: var(--accent); stroke-width: 2.2; }
-.chart .band { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
-.chart .gl.dash { stroke-dasharray: 3 4; }
-
-/* ---- โดนัท ---- */
-.dn { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 18px 22px; padding: 6px 0; }
-.dn svg { flex: none; width: 176px; height: 176px; }
-.dn .num { font-size: 26px; font-weight: 700; fill: var(--ink); font-family: var(--font); }
-.dn .cap { font-size: 12px; fill: var(--muted); font-family: var(--font); }
-.dlg { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 11px; }
-.dlg > div { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.dlg i { flex: none; width: 11px; height: 11px; border-radius: 50%; }
-.dlg span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dlg b { font-weight: 600; font-variant-numeric: tabular-nums; }
-
-
 /* ---- ปรับขนาดให้กะทัดรัดขึ้น ---- */
 body { font-size: 14px; }
 .shell { grid-template-columns: 218px minmax(0, 1fr); }
@@ -804,37 +710,8 @@ nav .trow a { padding-right: 34px; font-size: 13px; }
 .bar .who .rolechip { font-size: 11px; }
 .btn.icon { width: 34px; min-height: 34px; }
 main { padding-top: 16px; padding-bottom: 32px; }
-.welcome { gap: 14px; margin-bottom: 14px; }
-.welcome .bld { width: 118px; }
-.welcome h2 { font-size: 21px; }
-.welcome .wsub { font-size: 13px; }
-.welcome .wsub2 { font-size: 11.5px; margin-top: 3px; }
-.welcome select { min-height: 32px; padding: 3px 10px; font-size: 13px; }
-.kpis { gap: 12px; margin-bottom: 14px; }
-.kc { padding: 12px 12px; gap: 11px; border-radius: 13px; }
-.kc .ic { width: 44px; height: 44px; }
-.kc .ic svg { width: 22px; height: 22px; }
-.kc .l { font-size: 12.5px; }
-.kc .v { font-size: 25px; }
-.kc .tr { font-size: 11.5px; }
-.kc .tr small { font-size: 10.5px; }
-.kc .spk { height: 38px; }
-.dgrid { gap: 12px; margin-bottom: 12px; }
-.dcard { border-radius: 13px; }
-.dcard.mb { margin-bottom: 12px; }
-.dch { padding: 9px 14px; font-size: 14px; gap: 8px; }
-.dch svg { width: 17px; height: 17px; }
-.dch select { min-height: 28px; padding: 2px 26px 2px 11px; font-size: 12.5px; border-radius: 8px; }
-.dcb { padding: 10px 14px 14px; }
-.dcb .hint, .lgd { font-size: 11.5px; }
-.dn svg { width: 150px; height: 150px; }
-.dn .num { font-size: 24px; }
-.dlg { gap: 8px; } .dlg > div { font-size: 12.5px; }
 .panel h3, th, td { font-size: 12.5px; }
 th, td { padding: 9px 10px; }
-.dlg i.rk { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: #fff; }
-.dlg i.rk.ot { color: var(--ink); }
-@media (max-width: 900px) { .dgrid, .dgrid.two { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 820px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   .side { padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); gap: 10px; }
@@ -849,127 +726,9 @@ th, td { padding: 9px 10px; }
   .bar .vsep { display: none; }
   .bar .who .wtxt { display: none; }
   .bar-in { gap: 8px; }
-  .welcome .ctl { margin-left: 0; width: 100%; }
-}
-@media (max-width: 520px) {
-  .kc { padding: 14px 12px; gap: 10px; }
-  .kc .ic { width: 44px; height: 44px; }
-  .kc .ic svg { width: 22px; height: 22px; }
-  .kc .v { font-size: 26px; }
-  .kc .l { font-size: 13px; }
-  .welcome h2 { font-size: 21px; }
-  .welcome .bld { width: 112px; }
 }
 
-/* =====================================================================
-   หน้า Dashboard (เลย์เอาต์ใหม่ แบบการ์ดมน + คอลัมน์ขวา)
-   ครอบด้วย .dash ทั้งหมด จึงไม่กระทบหน้าอื่น / ใช้ตัวแปรสีเดิมทั้งหมด
-   ===================================================================== */
-.dash .welcome { margin-bottom: 16px; }
-.dash .welcome h2 { font-size: 22px; }
-.dash .welcome select { border-radius: 999px; background-color: var(--surface); border: 1px solid var(--line); padding-inline: 14px; }
-
-.dash .dmain { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
-.dash .dleft, .dash .dright { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.dash .dleft .kpis, .dash .dleft .dgrid { margin: 0; }
-.dash .dcard.mb { margin: 16px 0 0; }
-
-/* การ์ดทุกใบ: หัวเรียบ ไม่มีแถบสี */
-.dash .dcard { border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
-.dash .dch { background: none; color: var(--ink); padding: 16px 20px 0; font-size: 15px; font-weight: 700; }
-.dash .dch svg { width: 18px; height: 18px; color: var(--accent); }
-.dash .dch select { background-color: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; min-height: 30px; font-size: 12.5px; font-weight: 600; }
-.dash .dcb { padding: 10px 20px 18px; }
-.dash .dcb .hint { margin-bottom: 10px; }
-.dash .lgd { justify-content: flex-start; margin-bottom: 4px; }
-
-/* การ์ดตัวเลข 4 ใบ */
-.dash .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
-.dash .kc { display: block; padding: 16px 18px 14px; min-height: 116px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-.dash .kc .ic { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; background: color-mix(in srgb, var(--kc) 14%, var(--surface)); color: var(--kc); box-shadow: none; }
-.dash .kc .ic svg { width: 16px; height: 16px; }
-.dash .kc .tx { display: flex; flex-direction: column; }
-.dash .kc .l { font-size: 13px; font-weight: 500; color: var(--muted); padding-right: 36px; }
-.dash .kc .v { font-size: 28px; margin-top: 4px; }
-.dash .kc .tr { margin-top: 2px; }
-.dash .kc .spk { width: 44%; height: 34px; opacity: .5; }
-
-/* รายการสรุปรายเดือน */
-.dash .mlist { display: flex; flex-direction: column; max-height: 330px; overflow: auto; margin-right: -6px; padding-right: 6px; }
-.dash .mrow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.dash .mrow:last-child { border-bottom: 0; }
-.dash .mav { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
-.dash .mtx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.dash .mtx b { font-size: 13.5px; font-weight: 600; }
-.dash .mtx small, .dash .mnm small { font-size: 11.5px; color: var(--muted); }
-.dash .mtx small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dash .mnm { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
-.dash .mnm b { font-size: 14px; font-variant-numeric: tabular-nums; }
-.dash .mnm small.wn { color: var(--warn); font-weight: 600; }
-.dash .mnm small.ok { color: var(--good); }
-
-/* โดนัท: วงอยู่กลาง คำอธิบายเป็น 2 คอลัมน์ด้านล่าง */
-.dash .dn { flex-direction: column; gap: 14px; padding: 2px 0 0; }
-.dash .dn svg { width: 170px; height: 170px; }
-.dash .dn svg circle[r="48"] { fill: var(--surface); }
-.dash .dlg { width: 100%; flex: none; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
-
-/* คำอธิบายโดนัทแบบแนวตั้ง 1 คอลัมน์ (การ์ดแคบ เช่น สถานะการตรวจ) */
-.dash .dn.one .dlg { grid-template-columns: minmax(0, 1fr); }
-.dlg b em { font-style: normal; font-weight: 400; color: var(--muted); }
-/* โดนัทแยกตามประเภท (การ์ดซ้าย): วงซ้าย คำอธิบายขวา */
-.dash .dn.wide { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 24px; padding: 4px 0 0; }
-.dash .dn.wide .dlg { display: flex; flex-direction: column; flex: 1 1 200px; width: auto; min-width: 190px; gap: 9px; }
-.dash .dn.wide .dlg b { white-space: nowrap; }
-.dash .dn.wide .dlg b em { font-style: normal; font-weight: 400; color: var(--muted); }
-
-/* แถบสัดส่วน: ชื่อ + ตัวเลขบรรทัดบน แถบเต็มความกว้างบรรทัดล่าง (แบบกล่อง Goals) */
-.dash .bl { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "t t"; gap: 6px 10px; padding: 7px 0; }
-.dash .bl-n { grid-area: n; font-size: 13px; }
-.dash .bl-v { grid-area: v; }
-.dash .bl-t { grid-area: t; height: 8px; }
-
-@media (max-width: 1100px) {
-  .dash .dmain { grid-template-columns: minmax(0, 1fr); }
-  .dash .dright { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-}
-@media (max-width: 700px) {
-  .dash .dright, .dash .dgrid.two { grid-template-columns: minmax(0, 1fr); }
-  .dash .kpis { gap: 12px; }
-}
-.dash .dsec { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
-.dash .welcome + .dsec { margin-top: 8px; }
-.dash .dsec h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
-.dash .ssub { margin: 0; font-size: 12.5px; color: var(--muted); }
-.dash .dsec select { border-radius: 999px; background-color: var(--surface); border: 1px solid var(--line); padding-inline: 14px; }
-.dash .kpis { margin-bottom: 16px; }
-.dash .dgrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
-@media (max-width: 1100px) { .dash .dgrid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .dash .dgrid.three { grid-template-columns: minmax(0, 1fr); } }
-.dash > .dcard { margin-bottom: 16px; }
-.dash .dn.wide .dlg { max-width: 520px; }
-.dash .dgrid.two { margin-bottom: 16px; align-items: stretch; }
-.dash .tgrid { column-count: 2; column-gap: 40px; }
-.dash .tgrid .bl { break-inside: avoid; }
-@media (max-width: 700px) { .dash .tgrid { column-count: 1; } }
-.dash .fbar { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
-.dash .fbar select { border-radius: 999px; background-color: var(--surface2); border: 1px solid var(--line); padding-inline: 14px; }
-.dash .fbar .fnote { flex: 1 1 220px; min-width: 0; text-align: right; font-size: 12px; color: var(--muted); }
-.dash .fbar + .dsec { margin-top: 18px; }
-@media (max-width: 700px) { .dash .fbar .fnote { text-align: left; flex-basis: 100%; } }
-.dash .fbar select:disabled { opacity: .55; cursor: not-allowed; }
-.dash.loading > :not(.fbar) { opacity: .5; pointer-events: none; transition: opacity .15s; }
-.dash .dsec { scroll-margin-top: calc(var(--barh, 56px) + 70px); }
 #dDetail { scroll-margin-top: calc(var(--barh, 56px) + 70px); }
-@media (max-width: 700px) {
-  .dash .fbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
-  .dash .dsec .ctl { width: 100%; }
-  .dash .dsec .ctl select { flex: 1; min-width: 0; }
-  .dash .fbar select { width: 100%; min-width: 0; padding-inline: 10px; }
-  .dash .fbar .fnote { display: none; }
-}
-/* แถบกรอง ปี/เดือน ค้างอยู่ใต้แถบบนเวลาเลื่อนหน้า (--barh = ความสูงแถบบน วัดด้วย JS) */
-.dash .fbar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--barh, 56px) + 8px); z-index: 15; box-shadow: var(--shadow); }
 .side .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .2); }
 .side .side-foot .btn { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); color: #fff; }
 .side .side-foot .btn:hover { background: rgba(255, 255, 255, .22); }
@@ -980,19 +739,6 @@ th, td { padding: 9px 10px; }
 .side .side-foot .who .rolechip { background: none; padding: 0; color: rgba(255, 255, 255, .75); font-size: 12px; }
 .side .side-foot .uav { background: rgba(255, 255, 255, .22); }
 .side .side-foot .btn.icon { flex: none; width: 36px; min-height: 36px; padding: 0; }
-/* ---- แดชบอร์ด: งานค้าง ---- */
-.bkl { display: grid; gap: 2px; }
-.bkr { display: grid; grid-template-columns: 124px minmax(0, 1fr) 84px; gap: 10px; align-items: center; padding: 7px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; }
-button.bkr { cursor: pointer; }
-button.bkr:hover { background: var(--surface2); }
-.bkr .n { display: flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bkr .n i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c, var(--lv0)); }
-.bkr .t { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
-.bkr .t i { display: block; height: 100%; border-radius: 4px; background: var(--c, var(--lv0)); }
-.bkr .v { text-align: right; font-size: 13px; color: var(--muted); }
-.bkr .v b { color: var(--ink); font-weight: 600; }
-.bkr.zero { opacity: .55; }
-@media (max-width: 600px) { .bkr { grid-template-columns: 124px minmax(0, 1fr) 66px; } }
 
 /* =====================================================================
    หน้าภาพรวม แบบ K  (ครอบด้วย .kdash ไม่กระทบหน้าอื่น)
@@ -1202,7 +948,6 @@ const REASONS = ["รอตรวจ", "สายเมนไม่เรีย�
 const srchKey = s => String(s == null ? '' : s).replace(/เเ/g, 'แ').trim().toLocaleLowerCase();
 const REASON_FIX = s => String(s == null ? '' : s).replace(/เเ/g, 'แ').replace(/เรียยร้อย|เรีบยร้อย/g, 'เรียบร้อย').replace(/ติดสินใจ/g, 'ตัดสินใจ');
 /* ระดับความเสี่ยงของสาเหตุ: 1 = วิกฤต (แดง) → 5 = สำเร็จ (เขียว) แก้ระดับของแต่ละข้อได้ที่ REASON_LV */
-const LV_NAMES = ['ยังไม่จัดระดับ', 'วิกฤต', 'ต้องแก้ไข', 'รอดำเนินการ', 'ใกล้เสร็จ', 'สำเร็จ'];
 const REASON_LV = {"รอตรวจ": 3, "สายเมนไม่เรียบร้อย": 2, "ยังไม่ได้เดินระบบ 3P": 2, "รอเดินสายเมน": 3, "รอโทรแจ้งให้ชำระเงิน": 4, "ทำ wom เสร็จแล้ว": 5, "รอทำเอกสาร": 3, "ตรวจผ่านแล้วรอใบแจ้งหนี้": 4, "รอลูกค้าเซ็นเอกสาร": 3, "ยังไม่ขยายเขต": 1, "ชำระเงิน": 4, "เอกสารไม่ครบ": 2, "รอติดตั้ง": 4, "รอเซ็น": 3, "ทำเอกสารเพิ่มขนาด": 3, "แจ้งลูกค้า": 3, "ยังไม่ได้เดินสายเมนเข้าเสาไฟฟ้า": 2, "ให้เปลี่ยนสายเมนใหม่": 2, "ยังไม่ได้เดินสายเมน": 2, "สายเมนสั้นเกินไป": 2, "ทำเรื่องขยายเขตปรับปรุงหม้อแปลง": 1, "รอเดินสายเมนเข้าเสาไฟต้นใหม่ที่ขยายให้เรียบร้อย": 3, "ระบบไฟฟ้าภายในไม่เรียบร้อย": 2, "เสาไฟฟ้าไม่ตรงหน้าบ้าน ต้องทำเรื่องปักเสาแซม": 1, "ให้เข้ามาทำเรื่องขยายเนื่องจากเสาไฟไม่ได้อยู่หน้าที่": 1, "ใช้สายเมนไม่ถูกต้องตามมาตรฐาน,ปลายสายสั้นเกินไป": 2, "ขนาดสายเมนไม่ถูกต้องตามมาตรฐาน ต้องเปลี่ยนเป็นเบอร์ 25": 2, "รอขยายเขต": 1, "ภายในยังไม่เรียบร้อย": 2, "สายเมนไม่ถูกต้องมาตรฐาน": 2, "ค้างเดินวงจรที่ 2": 2, "สายเมนไม่ถูกต้อง": 2, "ไม่ได้มัดสายเมนเข้าแร็ค": 2, "ให้เดินสายเมนใหม่": 2, "ต้องยื่นขยายเขตเพิ่มเฟส": 1, "รอตั้งตู้เบรกเกอร์": 3, "เดินสายเมนไม่ถูกต้อง": 2, "ต้องเดินสายเมนเข้าเสาไฟฟ้า": 2, "รอแก้ไขสายเมนใหม่": 3, "รอแก้ไขวงจรที่ 2": 3, "ระบบไฟภายในยังไม่เสร็จ": 2, "รอดึงสาย": 3, "รอปรับปรุงระบบ": 3, "รอติดตั้งวอลชาร์จ": 4, "รอทำระบบ 3 เฟส,ดึงสาย": 3, "รอทำเอกสาร ค้างค่าไฟ !": 2, "ส่งเรื่องให้แผนกมิเตอร์แล้ว": 4, "ขาดเอกสารมอบอำนาจ": 2, "สำรวจหน้างานก่อน": 3, "ผชฟ แจ้งว่าใส่สายมิเตอร์สลับ": 2, "โทรแจ้งล่วงหน้าก่อน": 3, "ขาดสัญญาเช่า": 2, "ไม่ได้มาร์เฟสที่ปลายสาย": 2, "ขอด่วนมีงานขึ้นบ้านใหม่": 1, "มีเมนเดิม": 4, "ให้ใส่หัวงูเห่าและมาร์คปลายสาย": 2, "รอตารางโหลด": 3, "แก้ไขแล้ว": 5, "ขาดสเปควอร์ชาจ /ใบจองรถ": 2, "ผชฟ.เซ็น TOU": 4, "เบอร์ไม่ถูกต้อง - ไม่สามารถติดต่อได้": 2, "เขตป่าสงวน": 1, "รอหัวหน้าตัดสินใจ": 3, "ขาดเอกสาร Wallcharge": 2, "รอติดแร็ค": 3, "ขาดสำเนาทะเบียนบ้าน": 2, "รอ ผชฟ. ตัดสินใจ": 3, "ไม่มีระบบแรงต่ำ": 1, "เสนอผจก.": 4, "รอถ่ายรูปตู้(เข้าดูหน้างานไม่ได้)": 3, "ยังไม่ได้รวบสายเมน": 2, "ขาดอากรสแตมป์": 2, "มีมิเตอร์อยู่แล้ว": 2, "ต้องทำเรื่องปักเสาแซมไลน์": 1, "นัดตรวจ": 4, "เสาเอนเอียง สายหย่อน": 1, "ไม่มีระบบ 3 เฟส": 1, "ทำเอกสารเพิ่มขนาดแล้ว": 5};
 function reasonLv(x) {
   if (REASON_LV[x]) return REASON_LV[x];
@@ -1213,7 +958,6 @@ function reasonLv(x) {
   return 0;
 }
 /* ชื่อระดับบนการ์ดงานค้าง: ระดับ 5 ยังไม่มีผลตรวจ จึงไม่ใช้คำว่า "สำเร็จ" เฉย ๆ */
-const lvLabel = n => (n === 5 ? 'เสร็จแล้ว รอลงผล' : LV_NAMES[n]);
 const lvVar = n => 'var(--lv' + (n || 0) + ')';
 const TCOL   = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const DAILY_PAGE_SIZE = 100;
@@ -1868,178 +1612,6 @@ function syncNav() {
 /* =====================================================================
    6. หน้าภาพรวม
    ===================================================================== */
-function barsSvg(items, attr, label) {
-  const n = Math.max(items.length, 1);
-  const mx = Math.max(5, ...items.map(i => i.c));
-  const step = mx <= 10 ? 2 : mx <= 25 ? 5 : mx <= 50 ? 10 : mx <= 120 ? 20 : mx <= 300 ? 50 : mx <= 600 ? 100 : mx <= 1200 ? 250 : mx <= 3000 ? 500 : mx <= 6000 ? 1000 : 2500;
-  const top = Math.ceil(mx / step) * step;
-  const W = 760, H = 210, L = 40, R = 6, T = 14, B = 26, bw = (W - L - R) / n, ph = H - T - B;
-  let g = '';
-  for (let v = 0; v <= top; v += step) {
-    const y = H - B - v / top * ph;
-    g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + v + '</text>';
-  }
-  items.forEach((it, i) => {
-    const x = L + i * bw, h = it.c / top * ph, w = Math.min(bw * .68, 56), bx = x + (bw - w) / 2;
-    g += '<g class="colx" ' + attr + '="' + esc(it.k) + '"><title>' + esc(it.title || it.label) + '</title>'
-      + '<rect class="hit" x="' + x + '" y="' + T + '" width="' + bw + '" height="' + (H - T - B) + '"/>';
-    if (it.c) {
-      g += '<rect class="b' + (it.cur ? ' td' : '') + '" x="' + bx + '" y="' + (H - B - h) + '" width="' + w + '" height="' + h + '" rx="2"/>'
-        + '<text class="cn" x="' + (x + bw / 2) + '" y="' + (H - B - h - 4) + '" text-anchor="middle">' + it.c + '</text>';
-    }
-    g += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(it.label) + '</text></g>';
-  });
-  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">' + g + '</svg>';
-}
-
-function barList(map, colorFn, total) {
-  const e = Object.entries(map || {}).sort((a, b) => b[1] - a[1]);
-  if (!e.length) return '<div class="empty">ไม่มีข้อมูล</div>';
-  const mx = Math.max(...e.map(x => x[1]));
-  return e.map(([k, v], i) => {
-    const c = colorFn(k, i);
-    return '<div class="bl"><span class="bl-n"><i class="dot" style="background:' + c + '"></i>' + esc(k) + '</span>'
-      + '<div class="bl-t"><i style="width:' + (v / mx * 100) + '%;background:' + c + '"></i></div>'
-      + '<span class="bl-v"><b>' + v + '</b> · ' + Math.round(v / Math.max(total, 1) * 100) + '%</span></div>';
-  }).join('');
-}
-
-let spkN = 0;
-/** เส้นโค้งนุ่ม ๆ ผ่านจุดทุกจุด (Catmull-Rom → Bezier) base = ไม่ให้เส้นลงต่ำกว่าแกน */
-function smoothPath(pts, base) {
-  if (!pts.length) return '';
-  const cl = y => (base == null ? y : Math.min(y, base)), f = n => n.toFixed(1);
-  let d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-    d += ' C' + [p1[0] + (p2[0] - p0[0]) / 6, cl(p1[1] + (p2[1] - p0[1]) / 6), p2[0] - (p3[0] - p1[0]) / 6, cl(p2[1] - (p3[1] - p1[1]) / 6), p2[0], p2[1]].map(f).join(' ');
-  }
-  return d;
-}
-
-/** กราฟเส้นเล็ก ๆ มุมการ์ดตัวเลข */
-function sparkSvg(vals) {
-  if (vals.length < 2) return '';
-  const W = 140, H = 50, mx = Math.max(...vals, 1), mn = Math.min(...vals, 0), id = 'spk' + (++spkN);
-  const pts = vals.map((v, i) => [i / (vals.length - 1) * W, H - 5 - (v - mn) / ((mx - mn) || 1) * (H - 14)]);
-  const d = smoothPath(pts, H - 2);
-  return '<svg class="spk" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">'
-    + '<stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
-    + '<path d="' + d + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" fill="url(#' + id + ')"/>'
-    + '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>';
-}
-
-/** กราฟเส้นสถิติรายเดือน: คำร้องทั้งหมด / ตรวจแล้ว  cols = [{k,label,t,d,has}] */
-function lineChartSvg(cols, sel) {
-  const n = Math.max(cols.length, 1), W = 760, H = 262, L = 46, R = 16, T = 16, B = 34, pw = W - L - R, ph = H - T - B, base = T + ph;
-  const mx = Math.max(5, ...cols.map(c => c.t));
-  const step = mx <= 10 ? 2 : mx <= 25 ? 5 : mx <= 50 ? 10 : mx <= 120 ? 20 : mx <= 300 ? 50 : mx <= 600 ? 100 : mx <= 1200 ? 250 : 500;
-  const top = Math.ceil(mx / step) * step;
-  const X = i => L + (i + .5) * pw / n, Y = v => T + ph - v / top * ph;
-  let g = '';
-  for (let v = 0; v <= top; v += step) {
-    const y = Y(v);
-    g += '<line class="gl dash" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + v.toLocaleString('th-TH') + '</text>';
-  }
-  let last = -1;
-  cols.forEach((c, i) => { if (c.has) last = i; });
-  const idx = cols.map((c, i) => i).filter(i => i <= last);
-  const pa = idx.map(i => [X(i), Y(cols[i].t)]), pb = idx.map(i => [X(i), Y(cols[i].d)]);
-  if (pa.length > 1) {
-    const da = smoothPath(pa, base);
-    g += '<defs><linearGradient id="lcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c1)" stop-opacity=".16"/><stop offset="1" stop-color="var(--c1)" stop-opacity="0"/></linearGradient></defs>'
-      + '<path d="' + da + ' L' + pa[pa.length - 1][0] + ' ' + base + ' L' + pa[0][0] + ' ' + base + ' Z" fill="url(#lcFill)"/>'
-      + '<path class="ln b2" d="' + smoothPath(pb, base) + '"/><path class="ln a" d="' + da + '"/>';
-  }
-  cols.forEach((c, i) => {
-    const x = X(i), w = pw / n, on = c.k === sel;
-    g += '<g class="colx"' + (c.has ? ' data-month="' + esc(c.k) + '"' : '') + '><title>' + esc(c.title) + '</title>'
-      + (on ? '<rect class="band" x="' + (x - w / 2) + '" y="' + T + '" width="' + w + '" height="' + ph + '" rx="6"/>' : '')
-      + '<rect class="hit" x="' + (x - w / 2) + '" y="' + T + '" width="' + w + '" height="' + ph + '"/>';
-    if (c.has) {
-      g += '<circle class="dt b2' + (on ? ' sel' : '') + '" cx="' + x + '" cy="' + Y(c.d) + '" r="' + (on ? 5 : 3.6) + '"/>'
-        + '<circle class="dt a' + (on ? ' sel' : '') + '" cx="' + x + '" cy="' + Y(c.t) + '" r="' + (on ? 5.6 : 4.2) + '"/>';
-    }
-    g += '<text x="' + x + '" y="' + (H - 11) + '" text-anchor="middle"' + (on ? ' style="fill:var(--accent);font-weight:600"' : '') + '>' + esc(c.label) + '</text></g>';
-  });
-  return '<svg class="chart lchart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="สถิติคำร้องรายเดือน">' + g + '</svg>';
-}
-
-/** โดนัททั่วไป: items = [{name, v, c, tip?}] · wide = วงซ้าย คำอธิบายขวา */
-function donutGen(items, centerNum, cap, wide, label) {
-  const sum = items.reduce((a, x) => a + x.v, 0);
-  if (!sum) return '<div class="empty">ไม่มีข้อมูล</div>';
-  const R0 = 62, C = 2 * Math.PI * R0, gap = items.filter(x => x.v > 0).length > 1 ? 2.5 : 0;
-  let acc = 0, arcs = '';
-  items.forEach(it => {
-    if (!it.v) return;
-    const len = it.v / sum * C;
-    arcs += '<circle cx="90" cy="90" r="' + R0 + '" fill="none" style="stroke:' + it.c + '" stroke-width="26" stroke-dasharray="' + Math.max(len - gap, .5).toFixed(2) + ' ' + C.toFixed(2)
-      + '" stroke-dashoffset="' + (-acc).toFixed(2) + '"><title>' + esc(it.tip || it.name) + ' · ' + it.v + '</title></circle>';
-    acc += len;
-  });
-  const svg = '<svg viewBox="0 0 180 180" role="img" aria-label="' + esc(label || 'สัดส่วน') + '"><g transform="rotate(-90 90 90)">' + arcs + '</g>'
-    + '<circle cx="90" cy="90" r="48" fill="var(--surface)"/>'
-    + '<text class="num" x="90" y="92" text-anchor="middle">' + Number(centerNum || 0).toLocaleString('th-TH') + '</text><text class="cap" x="90" y="110" text-anchor="middle">' + esc(cap || '') + '</text></svg>';
-  const lg = items.map(it => '<div><i style="background:' + it.c + '"></i><span title="' + esc(it.tip || it.name) + '">' + esc(it.name) + '</span><b>' + it.v + ' <em>· ' + Math.round(it.v / sum * 100) + '%</em></b></div>').join('');
-  return '<div class="dn' + (wide === 'one' ? ' one' : wide ? ' wide' : '') + '">' + svg + '<div class="dlg">' + lg + '</div></div>';
-}
-
-function dcard(icon, title, body, extra, cls) {
-  return '<section class="dcard' + (cls ? ' ' + cls : '') + '"><div class="dch">' + icon + '<span>' + title + '</span>' + (extra ? '<span class="sp"></span>' + extra : '') + '</div><div class="dcb">' + body + '</div></section>';
-}
-const ICO_BAR = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="6" width="4" height="15" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>';
-const ICO_PIE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 3a9 9 0 1 0 9 9h-9z"/><path d="M13 2.1V11h8.9A9 9 0 0 0 13 2.1z"/></svg>';
-const ICO_CAL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-const kIc = p => '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-
-/** งานค้าง: แยกตามระดับสาเหตุ (กดเพื่อไปสมุดคุมที่กรองไว้) + อายุงานค้าง นับเฉพาะที่ยังรอผลตรวจในช่วงปีที่เลือก */
-function backlogHtml(s, scope) {
-  if (!s.aging || !s.openReasons) { state.lvReasons = {}; return ''; }
-  const N = v => (v || 0).toLocaleString('th-TH');
-  const cnt = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, rs = { 0: new Set(), 1: new Set(), 2: new Set(), 3: new Set(), 4: new Set(), 5: new Set() };
-  let none = 0;
-  Object.entries(s.openReasons).forEach(([k, n]) => {
-    const arr = splitMulti(k);
-    if (!arr.length) { none += n; return; }
-    cnt[worstLv(arr)] += n;
-    arr.forEach(x => rs[reasonLv(x)].add(x));
-  });
-  state.lvReasons = { none: ['__none'] };
-  [0, 1, 2, 3, 4, 5].forEach(n => { state.lvReasons[n] = [...rs[n]]; });
-  const total = Math.max(s.open || 0, 1);
-  const row = (name, v, color, go) => {
-    const inner = '<span class="n"><i></i>' + esc(name) + '</span><span class="t"><i style="width:' + (v / total * 100) + '%"></i></span>'
-      + '<span class="v"><b>' + N(v) + '</b> · ' + Math.round(v / total * 100) + '%</span>';
-    return (go && v
-      ? '<button type="button" class="bkr" style="--c:' + color + '" data-lvgo="' + go + '" title="ดูรายการในสมุดคุมคำร้อง">' + inner + '</button>'
-      : '<div class="bkr' + (v ? '' : ' zero') + '" style="--c:' + color + '">' + inner + '</div>');
-  };
-  const lvRows = [1, 2, 3, 4, 5, 0].map(n => row(lvLabel(n), cnt[n], lvVar(n), String(n)))
-    .concat([row('ยังไม่ระบุสาเหตุ', none, 'var(--c6)', 'none')]).join('');
-  const a = s.aging;
-  const ageRows = row('ไม่เกิน 7 วัน', a.d7, 'var(--ok)') + row('8–15 วัน', a.d15, 'var(--lv3)') + row('16–30 วัน', a.d30, 'var(--lv2)') + row('เกิน 30 วัน', a.over, 'var(--lv1)');
-  const oldest = s.oldestOpenDays ? ' · เก่าที่สุด ' + N(s.oldestOpenDays) + ' วัน' : '';
-  return '<div class="dsec"><div><h3>งานค้าง · ' + scope + '</h3><p class="ssub">' + N(s.open) + ' คำร้องที่ยังรอผลตรวจ</p></div></div>'
-    + '<div class="dgrid two">'
-    + dcard(ICO_PIE, 'งานค้างตามระดับสาเหตุ', '<div class="hint">นับตามสาเหตุที่รุนแรงที่สุดของแต่ละคำร้อง · กดแถวเพื่อดูรายการ</div><div class="bkl">' + lvRows + '</div>')
-    + dcard(ICO_CAL, 'อายุงานค้าง', '<div class="hint">นับจากวันรับคำร้องถึงวันนี้' + oldest + '</div><div class="bkl">' + ageRows + '</div>')
-    + '</div>';
-}
-
-/** จอแคบ: เลื่อนกราฟให้เห็นเดือน/วันที่เลือก หรือข้อมูลล่าสุด */
-function focusCharts() {
-  $$('.dash .scroll').forEach(box => {
-    const svg = box.querySelector('svg.chart');
-    if (!svg || box.scrollWidth <= box.clientWidth) return;
-    let el = svg.querySelector('.band, rect.b.td');
-    if (!el) { const all = svg.querySelectorAll('circle.dt.a, rect.b'); el = all[all.length - 1]; }
-    if (!el) return;
-    const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
-    box.scrollLeft += r.left + r.width / 2 - b.left - b.width / 2;
-  });
-}
-
 /** ไปสมุดคุมคำร้องพร้อมตัวกรองที่ต้องการ */
 function kGoBook(o) {
   o = o || {};
@@ -2789,26 +2361,10 @@ document.addEventListener('click', e => {
     el.setAttribute('aria-expanded', String(!c));
     return;
   }
-  if ((el = t.closest('[data-lvgo]'))) {
-    const list = (state.lvReasons || {})[el.dataset.lvgo] || [];
-    if (!list.length) return;
-    state.by = state.year || 'all'; state.bm = ''; state.bd = ''; state.bq = ''; state.bt = [];
-    state.br = list.slice(); state.bs = '__open'; state.page = 0;
-    // การ์ดนับแต่ละคำร้องตามระดับที่รุนแรงที่สุด → ตัดคำร้องที่มีสาเหตุรุนแรงกว่าระดับที่กดออก (ระดับ 0 = ตัดทุกระดับ 1–5)
-    const lv = el.dataset.lvgo === 'none' ? -1 : +el.dataset.lvgo;
-    const higher = lv < 0 ? [] : (lv === 0 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4, 5].filter(n => n < lv));
-    state.bx = higher.flatMap(n => (state.lvReasons || {})[n] || []);
-    state.bxName = lv < 0 ? '' : lvLabel(lv);
-    state.bt = [];
-    location.hash = state.year ? 'book-' + (+state.year + 543) : 'book';
-    return;
-  }
   if ((el = t.closest('[data-kyear]'))) { state.year = el.dataset.kyear; state.month = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-kgo]'))) { kAction(el.dataset.kgo); return; }
   if ((el = t.closest('[data-bm]'))) { state.bm = el.dataset.bm; state.bd = ''; state.page = 0; loadView(); return; }
-  if ((el = t.closest('[data-month]'))) { state.month = el.dataset.month; if (!state.year) state.year = state.month.slice(0, 4); state.goDetail = true; loadView(); return; }
   if ((el = t.closest('[data-y]'))) { state.year = el.dataset.y; state.month = ''; loadView(); return; }
-  if ((el = t.closest('[data-day]'))) { state.day = el.dataset.day; location.hash = 'daily'; return; }
   if (t.closest('.dback, [data-close]')) { closeDrawer(); return; }
   if ((el = t.closest('[data-row]')) && !t.closest('button, select, input, a')) openDetail(el.dataset.row);
 });
@@ -2818,8 +2374,6 @@ document.addEventListener('change', e => {
   if (t.matches('select[data-st]')) { onStatusChange(t); return; }
   if (t.closest('#mpop')) { onPopChange(t); return; }
   switch (t.id) {
-    case 'selMonth': state.month = t.value; loadView(); break;   // ช่องเลือกเดือนอยู่ที่ส่วนรายละเอียดอยู่แล้ว ไม่ต้องเลื่อนหน้า
-    case 'selYearW': state.year = t.value; state.month = ''; state.page = 0; loadView(); break;
     case 'bs': state.bs = t.value; state.page = 0; loadView(); break;
     case 'bd':
       if (!/^\d{4}-\d{2}$/.test(state.bm)) break;
