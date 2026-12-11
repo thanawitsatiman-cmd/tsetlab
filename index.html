@@ -808,6 +808,12 @@ th, td { padding: 9px 10px; }
 .kdash .klg span { flex: 1; min-width: 0; }
 .kdash .klg b { font-variant-numeric: tabular-nums; }
 .kdash .klg .red { color: var(--bad); font-weight: 600; }
+.kdash .klg .kgo { display: flex; align-items: center; gap: 7px; width: calc(100% + 12px); margin: -4px -6px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.kdash .klg .kgo:hover { background: var(--surface2); }
+.kdash .klg .kgo span { flex: 1; min-width: 0; }
+.age { font-variant-numeric: tabular-nums; }
+.age.warn { color: var(--warn); font-weight: 600; }
+.age.bad { color: var(--bad); font-weight: 700; }
 
 .kdash .klist { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .kdash .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; width: calc(100% + 12px); text-align: left; padding: 4px 6px; margin: 0 -6px;
@@ -1012,7 +1018,7 @@ const state = {
   dq: '', page: 0,   // ค้นหาในหน้ารายวัน + หน้าปัจจุบันของตาราง
   rows: [], total: 0, pages: 1, openCount: 0, typeCounts: {}, types: [], reasons: [], typeOpts: [], reasonOpts: [], years: [],
   summary: null, detail: null, detailData: null, frame: '',
-  by: '', bm: 'auto', bd: '', bq: '', bt: [], br: [], bx: [], bxName: '', bs: '', bookMonths: []   // สมุดคุมคำร้อง: ปี / เดือน / ค้นหา / ประเภท(หลายค่า) / สาเหตุ(หลายค่า) / สถานะ
+  by: '', bm: 'auto', bd: '', bq: '', bt: [], br: [], bx: [], bxName: '', bs: '', ba: '', bookMonths: []   // สมุดคุมคำร้อง: ปี / เดือน / ค้นหา / ประเภท(หลายค่า) / สาเหตุ(หลายค่า) / สถานะ
 };
 let editing = null;
 let authed = false, started = false;
@@ -1228,7 +1234,7 @@ function requestFor(view, s = state) {
     return { key: 'y|' + JSON.stringify(p), name: 'getRequestsPage', args: [p] };
   }
   if (view === 'book') {
-    const b = { year: s.by, month: s.bm, date: s.bd, page: s.page, pageSize: BOOK_VISIBLE_ROWS, type: s.bt, reason: s.br, reasonNot: s.bx, status: s.bs, q: s.bq.trim() };
+    const b = { year: s.by, month: s.bm, date: s.bd, page: s.page, pageSize: BOOK_VISIBLE_ROWS, type: s.bt, reason: s.br, reasonNot: s.bx, status: s.bs, age: s.ba, sort: s.ba ? 'old' : '', q: s.bq.trim() };
     return { key: 'b|' + JSON.stringify(b), name: 'getBookData', args: [b] };
   }
 }
@@ -1593,7 +1599,14 @@ function renderBookFilters() {
   put(br, state.br, state.bxName ? 'งานค้างระดับ: ' + state.bxName : msLabel(state.br, 'ทุกสาเหตุ', 'สาเหตุ', x => x === '__none' ? 'ยังไม่ระบุสาเหตุ' : x));
 }
 
-const THEAD = '<thead><tr><th>วันที่</th><th>ผู้ขอ</th><th>ที่อยู่ลูกค้า</th><th>ประเภทคำร้อง</th><th>เฟส · ขนาด</th><th>สถานะ</th><th>สาเหตุ</th></tr></thead>';
+const THEAD = '<thead><tr><th>วันที่</th><th>ผู้ขอ</th><th>ที่อยู่ลูกค้า</th><th>ประเภทคำร้อง</th><th>เฟส · ขนาด</th><th>สถานะ</th><th>สาเหตุ</th><th class="n">ค้างมา</th></tr></thead>';
+
+/** อายุงานค้าง (วัน) นับจากวันรับคำร้อง: ตรวจแล้วไม่แสดง */
+function ageCell(r) {
+  if (isDone(r) || !r.date) return '<span style="color:var(--muted)">-</span>';
+  const d = Math.max(0, Math.round((pkey(TODAY) - pkey(r.date)) / 86400000));
+  return '<span class="age' + (d > 30 ? ' bad' : d > 15 ? ' warn' : '') + '">' + d.toLocaleString('th-TH') + ' วัน</span>';
+}
 
 function rowHtml(r) {
   const size = r.size && r.size !== '-' ? ' · ' + esc(r.size) : '';
@@ -1604,7 +1617,8 @@ function rowHtml(r) {
     + '<td data-label="ประเภทคำร้อง">' + typeTags(r.type) + '</td>'
     + '<td data-label="เฟส · ขนาด">' + esc(r.phase && r.phase !== '-' ? r.phase : '-') + size + '</td>'
     + '<td data-label="สถานะ">' + statusCell(r) + '</td>'
-    + '<td class="why" data-label="สาเหตุ">' + reasonCell(r) + '</td></tr>';
+    + '<td class="why" data-label="สาเหตุ">' + reasonCell(r) + '</td>'
+    + '<td class="n" data-label="ค้างมา">' + ageCell(r) + '</td></tr>';
 }
 
 function tableHtml(rows, emptyMsg, cls) {
@@ -1677,13 +1691,14 @@ function kGoBook(o) {
   const y = o.bm ? o.bm.slice(0, 4) : state.year;   // กดแท่งเดือนในมุมมอง "ทุกปี" ให้เปิดสมุดของปีนั้น
   state.by = y || 'all'; state.bm = o.bm || ''; state.bd = ''; state.bq = '';
   state.bt = o.bt || []; state.br = o.br || []; state.bx = []; state.bxName = '';
-  state.bs = o.bs || ''; state.page = 0;
+  state.bs = o.bs || ''; state.ba = o.ba || ''; state.page = 0;
   location.hash = y ? 'book-' + (+y + 543) : 'book';
 }
 function kAction(v) {
   const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), p = i < 0 ? '' : v.slice(i + 1);
   if (a === 'add') openForm(null);
-  else if (a === 'urgent') kGoBook({ bs: '__open' });
+  else if (a === 'urgent') kGoBook({ bs: '__open', ba: 'over' });
+  else if (a === 'age') kGoBook({ bs: '__open', ba: p });
   else if (a === 'reason') { const r = (state.kReasons || [])[+p]; if (r) kGoBook({ bs: '__open', br: [r] }); }
   else if (a === 'type') { const t = (state.kTypes || [])[+p]; if (t) kGoBook({ bt: [t] }); }
   else if (a === 'month') kGoBook({ bm: p });
@@ -1735,7 +1750,12 @@ function kDonut(items, num) {
   if (!sum) arcs = '<circle cx="90" cy="90" r="' + R0 + '" fill="none" style="stroke:var(--surface2)" stroke-width="22"/>';
   const svg = '<svg viewBox="0 0 180 180" role="img" aria-label="อายุงานค้าง"><g transform="rotate(-90 90 90)">' + arcs + '</g>'
     + '<text class="num" x="90" y="92" text-anchor="middle">' + num.toLocaleString('th-TH') + '</text><text class="cap" x="90" y="110" text-anchor="middle">รายการค้าง</text></svg>';
-  const lg = items.map(it => '<div class="' + (it.red ? 'red' : '') + '"><i style="background:' + it.c + '"></i><span>' + esc(it.name) + '</span><b>' + it.v.toLocaleString('th-TH') + '</b></div>').join('');
+  const lg = items.map(it => {
+    const inner = '<i style="background:' + it.c + '"></i><span>' + esc(it.name) + '</span><b>' + it.v.toLocaleString('th-TH') + '</b>';
+    return it.go && it.v
+      ? '<button type="button" class="kgo ' + (it.red ? 'red' : '') + '" data-kgo="' + it.go + '" title="ดูรายการในสมุดคุมคำร้อง (เรียงค้างนานสุดก่อน)">' + inner + '</button>'
+      : '<div class="' + (it.red ? 'red' : '') + '">' + inner + '</div>';
+  }).join('');
   return '<div class="kdn">' + svg + '<div class="klg">' + lg + '</div></div>';
 }
 
@@ -1792,10 +1812,10 @@ function renderDashboard() {
   /* ---- อายุงานค้าง ---- */
   const agingCard = '<section class="kcard"><h3>อายุงานค้าง</h3><p>นับจากวันรับคำร้อง</p>'
     + (!open ? '<div class="kclear"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><b>ไม่มีงานค้าง</b><span>ตรวจครบทุกคำร้อง</span></div>' : kDonut([
-      { name: 'ไม่เกิน 7 วัน', v: a.d7, c: 'var(--ka1)' },
-      { name: '8–15 วัน', v: a.d15, c: 'var(--ka2)' },
-      { name: '16–30 วัน', v: a.d30, c: 'var(--ka3)' },
-      { name: 'เกิน 30 วัน', v: a.over, c: 'var(--ka4)', red: true }
+      { name: 'ไม่เกิน 7 วัน', v: a.d7, c: 'var(--ka1)', go: 'age:d7' },
+      { name: '8–15 วัน', v: a.d15, c: 'var(--ka2)', go: 'age:d15' },
+      { name: '16–30 วัน', v: a.d30, c: 'var(--ka3)', go: 'age:d30' },
+      { name: 'เกิน 30 วัน', v: a.over, c: 'var(--ka4)', red: true, go: 'age:over' }
     ], open)) + '</section>';
 
   /* ---- งานค้างเพราะอะไร: นับรายสาเหตุ (1 คำร้องมีได้หลายสาเหตุ) ---- */
@@ -1884,10 +1904,12 @@ function buildFrame() {
       + '<button class="btn msf" type="button" id="bt" data-ms="bt" aria-haspopup="dialog" aria-label="กรองตามประเภท"></button>'
       + '<button class="btn msf" type="button" id="br" data-ms="br" aria-haspopup="dialog" aria-label="กรองตามสาเหตุ"></button>'
       + '<select id="bs"><option value="">ทุกสถานะ</option><option value="__open">รอผลตรวจ</option><option value="__pass">ผ่าน</option><option value="__fail">ไม่ผ่าน</option></select>'
+      + '<select id="ba" aria-label="กรองตามอายุงานค้าง"><option value="">ทุกอายุงาน</option><option value="over">ค้างเกิน 30 วัน</option><option value="d30">ค้าง 16–30 วัน</option><option value="d15">ค้าง 8–15 วัน</option><option value="d7">ค้างไม่เกิน 7 วัน</option></select>'
       + '</div>'
       + '<div class="bk-hint">คลิกแถวเพื่อดูรายละเอียดและจัดการคำร้อง</div>'
       + '<div id="tbl"><div class="panel empty">กำลังโหลดคำร้อง…</div></div><div class="pager" id="pager"></div>';
     $('#bs').value = state.bs;
+    $('#ba').value = state.ba;
     renderBookFilters();
     return;
   }
@@ -2433,7 +2455,11 @@ document.addEventListener('change', e => {
   if (t.matches('select[data-st]')) { onStatusChange(t); return; }
   if (t.closest('#mpop')) { onPopChange(t); return; }
   switch (t.id) {
-    case 'bs': state.bs = t.value; state.page = 0; loadView(); break;
+    case 'bs': state.bs = t.value; if (t.value !== '__open') { state.ba = ''; if ($('#ba')) $('#ba').value = ''; } state.page = 0; loadView(); break;
+    case 'ba':   // กรองอายุงาน: ต้องเป็นงานที่ยังรอผลตรวจ จึงตั้งสถานะให้ตรงกัน แล้วเรียงค้างนานสุดก่อน (ฝั่งเซิร์ฟเวอร์)
+      state.ba = t.value;
+      if (t.value && state.bs !== '__open') { state.bs = '__open'; if ($('#bs')) $('#bs').value = '__open'; }
+      state.page = 0; loadView(); break;
     case 'bd':
       if (!/^\d{4}-\d{2}$/.test(state.bm)) break;
       state.bd = t.value ? state.bm + '-' + t.value : '';   // วันที่ของเดือนที่เลือกอยู่
