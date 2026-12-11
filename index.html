@@ -813,6 +813,13 @@ th, td { padding: 9px 10px; }
 .kdash .klg .kgo span { flex: 1; min-width: 0; }
 .kdash .kkc.go { cursor: pointer; transition: border-color .15s, transform .15s; }
 .kdash .kkc.go:hover { border-color: color-mix(in srgb, var(--kc) 55%, var(--line)); transform: translateY(-1px); }
+/* แท็บกรองสถานะ */
+.seg { display: inline-flex; gap: 2px; padding: 4px; background: var(--surface2); border-radius: 12px; max-width: 100%; overflow-x: auto; }
+.seg button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; padding: 6px 14px; border-radius: 9px; font-weight: 500; color: var(--muted); cursor: pointer; white-space: nowrap; min-height: 34px; }
+.seg button i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(43, 30, 64, .16); }
+@media (max-width: 700px) { .ctl.mb > .seg { flex: 1 1 100%; } .seg button { min-height: 40px; padding: 6px 12px; } }
 .age { font-variant-numeric: tabular-nums; }
 .age.warn { color: var(--warn); font-weight: 600; }
 .age.bad { color: var(--bad); font-weight: 700; }
@@ -1590,6 +1597,18 @@ function msLabel(arr, all, noun, name) {
   return names.length <= 2 ? names.join(', ') : noun + ' ' + names.length + ' รายการ';
 }
 
+/** แท็บกรองสถานะของสมุดคุมคำร้อง */
+function syncBs() {
+  $$('#bs [data-bs]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.bs === state.bs)));
+}
+function setStatusFilter(v) {
+  state.bs = v;
+  if (v !== '__open' && state.ba) { state.ba = ''; if ($('#ba')) $('#ba').value = ''; }   // กรองอายุงานใช้ได้เฉพาะงานที่รอผลตรวจ
+  state.page = 0;
+  syncBs();
+  loadView();
+}
+
 function renderBookFilters() {
   const bt = $('#bt'), br = $('#br');
   if (!bt || !br) return;
@@ -1906,12 +1925,15 @@ function buildFrame() {
       + '<label class="sub" id="bdLbl" for="bd">วันที่</label><select id="bd" aria-label="เลือกวันที่ของเดือนที่เลือก"></select>'
       + '<button class="btn msf" type="button" id="bt" data-ms="bt" aria-haspopup="dialog" aria-label="กรองตามประเภท"></button>'
       + '<button class="btn msf" type="button" id="br" data-ms="br" aria-haspopup="dialog" aria-label="กรองตามสาเหตุ"></button>'
-      + '<select id="bs"><option value="">ทุกสถานะ</option><option value="__open">รอผลตรวจ</option><option value="__done">ตรวจแล้ว (ผ่าน + ไม่ผ่าน)</option><option value="__pass">ผ่าน</option><option value="__fail">ไม่ผ่าน</option></select>'
+      + '<div class="seg" id="bs" role="group" aria-label="กรองตามสถานะ">'
+        + [['', 'ทั้งหมด', ''], ['__open', 'รอผลตรวจ', 'var(--wait)'], ['__done', 'ตรวจแล้ว', 'var(--ok)'], ['__pass', 'ผ่าน', 'var(--ok)'], ['__fail', 'ไม่ผ่าน', 'var(--no)']]
+          .map(o => '<button type="button" data-bs="' + o[0] + '" aria-pressed="false">' + (o[2] ? '<i style="background:' + o[2] + '"></i>' : '') + o[1] + '</button>').join('')
+        + '</div>'
       + '<select id="ba" aria-label="กรองตามอายุงานค้าง"><option value="">ทุกอายุงาน</option><option value="over">ค้างเกิน 30 วัน</option><option value="d30">ค้าง 16–30 วัน</option><option value="d15">ค้าง 8–15 วัน</option><option value="d7">ค้างไม่เกิน 7 วัน</option></select>'
       + '</div>'
       + '<div class="bk-hint">คลิกแถวเพื่อดูรายละเอียดและจัดการคำร้อง</div>'
       + '<div id="tbl"><div class="panel empty">กำลังโหลดคำร้อง…</div></div><div class="pager" id="pager"></div>';
-    $('#bs').value = state.bs;
+    syncBs();
     $('#ba').value = state.ba;
     renderBookFilters();
     return;
@@ -2447,6 +2469,7 @@ document.addEventListener('click', e => {
   }
   if ((el = t.closest('[data-kyear]'))) { state.year = el.dataset.kyear; state.month = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-kgo]'))) { kAction(el.dataset.kgo); return; }
+  if ((el = t.closest('[data-bs]'))) { setStatusFilter(el.dataset.bs); return; }
   if ((el = t.closest('[data-bm]'))) { state.bm = el.dataset.bm; state.bd = ''; state.page = 0; loadView(); return; }
   if ((el = t.closest('[data-y]'))) { state.year = el.dataset.y; state.month = ''; loadView(); return; }
   if (t.closest('.dback, [data-close]')) { closeDrawer(); return; }
@@ -2458,10 +2481,9 @@ document.addEventListener('change', e => {
   if (t.matches('select[data-st]')) { onStatusChange(t); return; }
   if (t.closest('#mpop')) { onPopChange(t); return; }
   switch (t.id) {
-    case 'bs': state.bs = t.value; if (t.value !== '__open') { state.ba = ''; if ($('#ba')) $('#ba').value = ''; } state.page = 0; loadView(); break;
     case 'ba':   // กรองอายุงาน: ต้องเป็นงานที่ยังรอผลตรวจ จึงตั้งสถานะให้ตรงกัน แล้วเรียงค้างนานสุดก่อน (ฝั่งเซิร์ฟเวอร์)
       state.ba = t.value;
-      if (t.value && state.bs !== '__open') { state.bs = '__open'; if ($('#bs')) $('#bs').value = '__open'; }
+      if (t.value && state.bs !== '__open') { state.bs = '__open'; syncBs(); }
       state.page = 0; loadView(); break;
     case 'bd':
       if (!/^\d{4}-\d{2}$/.test(state.bm)) break;
